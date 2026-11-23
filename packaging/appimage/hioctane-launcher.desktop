@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Hi-Octane Launcher
+Comment=Play your own copy of Hi-Octane with modern compatibility fixes
+Exec=hioctane-play
+Icon=hioctane-launcher
+Terminal=false
+Categories=Game;

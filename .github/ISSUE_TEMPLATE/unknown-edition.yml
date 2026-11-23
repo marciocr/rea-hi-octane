@@ -1,0 +1,56 @@
+name: Unknown edition
+description: "HioctaneLauncher.exe said your HIOCTANE.EXE is a build it does not know."
+title: "Unknown edition: "
+labels: ["edition"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The launcher only changes builds it has identified by SHA-256, so it refused yours and
+        left it untouched. Tell us about your copy: a build we can verify is added. Some builds
+        need a fix written for that exact file, so we may ask more about your copy first.
+        Never attach or link game files.
+  - type: input
+    id: sha256
+    attributes:
+      label: SHA-256
+      description: >-
+        The SHA-256 the launcher showed (also in launcher.log): 64 characters, digits 0-9 and
+        letters a-f. Or run `sha256sum HIOCTANE.EXE` (Linux) or
+        `certutil -hashfile HIOCTANE.EXE SHA256` (Windows).
+    validations:
+      required: true
+  - type: dropdown
+    id: source
+    attributes:
+      label: Where is your copy of the game from?
+      options:
+        - Retail disc
+        - GOG
+        - Steam
+        - Another store
+        - Patched by hand (official or community patch)
+        - Not sure
+    validations:
+      required: true
+  - type: input
+    id: size
+    attributes:
+      label: File size of HIOCTANE.EXE in bytes
+      description: Properties on Windows, or `stat -c %s HIOCTANE.EXE` on Linux.
+  - type: input
+    id: details
+    attributes:
+      label: Version, language and patches
+      description: e.g. "v1.1, English, official 1.1 patch". The file's size in bytes helps too.
+  - type: input
+    id: version
+    attributes:
+      label: Launcher version
+      description: The first line of launcher.log, e.g. "HioctaneLauncher 0.1.0".
+  - type: textarea
+    id: log
+    attributes:
+      label: launcher.log
+      description: Optional. Remove personal paths before posting.
+      render: text

@@ -1,0 +1,37 @@
+[workspace]
+members = ["crates/hioctane-launcher"]
+resolver = "3"
+
+[workspace.package]
+edition = "2024"
+rust-version = "1.95"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/akitaonrails/rea-hi-octane"
+
+[workspace.dependencies]
+# The shared launcher SDK, pinned to a release tag. To move to a new release,
+# change the tag on every line, re-run `scripts/sdk-sync` from that SDK
+# checkout and move the `@vX.Y.Z` of the workflows in .github/workflows/build.yml
+# (rea-launcher-sdk docs/playbooks/sdk-change.md).
+rea-launcher = { git = "https://github.com/akitaonrails/rea-launcher-sdk", tag = "v0.12.7" }
+rea-launcher-win32 = { git = "https://github.com/akitaonrails/rea-launcher-sdk", tag = "v0.12.7" }
+rea-launcher-ui = { git = "https://github.com/akitaonrails/rea-launcher-sdk", tag = "v0.12.7" }
+rea-launcher-build = { git = "https://github.com/akitaonrails/rea-launcher-sdk", tag = "v0.12.7" }
+# A native launcher (an emulator it bundles, a native port) adds the FFI
+# crate: a child tied to the launcher, and with `features = ["sdl"]` wheels,
+# pads and force feedback (docs/playbooks/wheels-and-ffb.md).
+# rea-launcher-native = { git = "https://github.com/akitaonrails/rea-launcher-sdk", tag = "v0.12.7" }
+
+[profile.release]
+panic = "abort"
+opt-level = "s"
+lto = true
+strip = true
+
+# The in-game DLLs (rea_close_hook.dll, rea_dinput.dll) unwind, so a panic
+# in them reaches their own guard instead of ending the game: build them
+# with `--profile dll` (rea-launcher-sdk crate READMEs, "Ship and enable
+# it"; launcher-check rule dll-unwind).
+[profile.dll]
+inherits = "release"
+panic = "unwind"
