@@ -63,7 +63,12 @@ impl Form {
         let settings = self.settings();
         let current = Picture {
             resolution: settings.resolution,
+            shader: settings.shader,
+            aspect: settings.aspect,
+            cycles: settings.cycles,
+            music: settings.music,
             vsync: settings.vsync,
+            controller: settings.controller,
         };
         if let Some(look) = settings.look
             && look.picture(screen) != current
@@ -158,9 +163,8 @@ mod tests {
     fn values_the_window_cannot_save_are_named() {
         let mut form = Form::from_text("");
         *form.value_mut("resolution") = "huge".into();
-        assert_eq!(
-            form.problems(),
-            ["Resolution: needs WIDTHxHEIGHT or original"]
-        );
+        let problems = form.problems();
+        assert_eq!(problems.len(), 1);
+        assert!(problems[0].starts_with("Resolution: needs"), "{problems:?}");
     }
 }

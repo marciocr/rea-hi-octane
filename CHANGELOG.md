@@ -1,13 +1,10 @@
 # Changelog
 
-All notable changes to the Hi-Octane launcher. Versions are git tags
-(`vX.Y.Z`) matching the `hioctane-launcher` crate version.
+All notable changes to this project will be documented in this file.
 
-## [Unreleased]
+## Unreleased
 
-### Added
-
-- Scaffold from rea-launcher-sdk v0.12.7 (`scripts/new-launcher`): edition
-  table and unknown-edition refusal, option table (`look`, `resolution`,
-  `vsync` as examples), settings window, `--check`, `--no-window`, the
-  Linux helper, packaging and CI.
+- Initial Hi-Octane launcher built on `rea-launcher-sdk` `v0.12.7` with native Linux/Windows support via DOSBox Staging.
+- Pure-Rust read-only ISO9660 reader (`EXEC/HIOCTANE.EXE` SHA-256 identification for the 1995 6-track MS-DOS CD edition).
+- Automatic generation of `dosbox-staging.conf` and Miles Sound System `DIG.INI` / `MDI.INI`, plus `C:\HIOCTANE.CD\SAVE\` mirroring.
+- Settings window (`rea-launcher-ui`), CLI flags, golden snapshots, and headless `egui_kittest` coverage.

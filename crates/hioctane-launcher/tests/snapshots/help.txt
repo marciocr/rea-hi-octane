@@ -1,19 +1,25 @@
-<launcher> <version>: plays your own copy of <game> on modern Windows and Linux.
+<launcher> <version>: plays your own copy of <game> on modern Windows and Linux via DOSBox Staging.
 
 Usage: <launcher> [options]
 
 Without options the settings window opens; Play saves them and starts the game.
 
 Options (each is also a launcher.cfg key):
-  --game <folder>                         Game folder
+  --game <folder>                         Game folder or ISO
   --look original|recommended|steam_deck  Look
   --resolution <WxH>                      Resolution
+  --shader sharp|crt|none                 Shader
+  --aspect on|off                         Keep 4:3 aspect
+  --cycles fixed_30k|fixed_50k|fixed_15k  CPU speed
+  --music midi|opl3|off                   Music
   --vsync on|off                          VSync
+  --controller on|off                     Controller
   --runtime <folder>                      Runtime folder
+  --dosbox <folder>                       DOSBox Staging
 
 Launcher switches:
   --settings   only the settings window (exit 0 after Play, 3 when closed)
   --no-window  play with the saved settings and these options, no window
-  --check      check the game folder and its edition, then exit (see launcher.log)
+  --check      check the game folder or .iso and its edition, then exit (see launcher.log)
   --linux      started by the Linux helper (linux/<id>-play)
   --help       this text

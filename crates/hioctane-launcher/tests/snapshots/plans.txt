@@ -1,0 +1,225 @@
+=== look: original ===
+args: -conf /runtime/hioctane/dosbox-staging.conf -noprimaryconf -nolocalconf -exit
+-- dosbox-staging.conf --
+[sdl]
+fullscreen = false
+windowresolution = default
+output = opengl
+vsync = off
+
+[dosbox]
+machine = svga_s3
+memsize = 32
+
+[render]
+aspect = true
+glshader = none
+
+[cpu]
+core = auto
+cputype = pentium_mmx
+cpu_cycles = fixed 15000
+
+[mixer]
+rate = 44100
+
+[midi]
+mididevice = none
+
+[sblaster]
+sbtype = sb16
+sbbase = 220
+irq = 7
+dma = 1
+hdma = 5
+
+[joystick]
+joysticktype = auto
+
+[autoexec]
+mount c "/runtime/hioctane/c_drive"
+imgmount d "/games/Hi-Octane.iso" -t iso
+d:
+hioctane.bat
+exit
+-- DIG.INI --
+DEVICE      Creative Labs Sound Blaster 16 or AWE32<CRLF>
+DRIVER      SB16.DIG<CRLF>
+IO_ADDR     220h<CRLF>
+IRQ         7<CRLF>
+DMA_8_BIT   1<CRLF>
+DMA_16_BIT  5<CRLF>
+-- MDI.INI --
+DEVICE      Creative Labs Sound Blaster 16 or AWE32<CRLF>
+DRIVER      OPL3.MDI<CRLF>
+IO_ADDR     388h<CRLF>
+IRQ         -1<CRLF>
+DMA_8_BIT   -1<CRLF>
+DMA_16_BIT  -1<CRLF>
+=== look: recommended ===
+args: -conf /runtime/hioctane/dosbox-staging.conf -noprimaryconf -nolocalconf -exit
+-- dosbox-staging.conf --
+[sdl]
+fullscreen = false
+windowresolution = 1920x1080
+output = opengl
+vsync = on
+
+[dosbox]
+machine = svga_s3
+memsize = 32
+
+[render]
+aspect = true
+glshader = crt-auto
+
+[cpu]
+core = auto
+cputype = pentium_mmx
+cpu_cycles = fixed 30000
+
+[mixer]
+rate = 44100
+
+[midi]
+mididevice = fluidsynth
+
+[sblaster]
+sbtype = sb16
+sbbase = 220
+irq = 7
+dma = 1
+hdma = 5
+
+[joystick]
+joysticktype = auto
+
+[autoexec]
+mount c "/runtime/hioctane/c_drive"
+imgmount d "/games/Hi-Octane.iso" -t iso
+d:
+hioctane.bat
+exit
+-- DIG.INI --
+DEVICE      Creative Labs Sound Blaster 16 or AWE32<CRLF>
+DRIVER      SB16.DIG<CRLF>
+IO_ADDR     220h<CRLF>
+IRQ         7<CRLF>
+DMA_8_BIT   1<CRLF>
+DMA_16_BIT  5<CRLF>
+-- MDI.INI --
+DEVICE      Roland MPU-401 or 100% compatible<CRLF>
+DRIVER      MPU401.MDI<CRLF>
+IO_ADDR     330h<CRLF>
+IRQ         -1<CRLF>
+DMA_8_BIT   -1<CRLF>
+DMA_16_BIT  -1<CRLF>
+=== look: steam_deck ===
+args: -conf /runtime/hioctane/dosbox-staging.conf -noprimaryconf -nolocalconf -exit
+-- dosbox-staging.conf --
+[sdl]
+fullscreen = false
+windowresolution = 1280x800
+output = opengl
+vsync = on
+
+[dosbox]
+machine = svga_s3
+memsize = 32
+
+[render]
+aspect = true
+glshader = sharp
+
+[cpu]
+core = auto
+cputype = pentium_mmx
+cpu_cycles = fixed 30000
+
+[mixer]
+rate = 44100
+
+[midi]
+mididevice = fluidsynth
+
+[sblaster]
+sbtype = sb16
+sbbase = 220
+irq = 7
+dma = 1
+hdma = 5
+
+[joystick]
+joysticktype = auto
+
+[autoexec]
+mount c "/runtime/hioctane/c_drive"
+imgmount d "/games/Hi-Octane.iso" -t iso
+d:
+hioctane.bat
+exit
+-- DIG.INI --
+DEVICE      Creative Labs Sound Blaster 16 or AWE32<CRLF>
+DRIVER      SB16.DIG<CRLF>
+IO_ADDR     220h<CRLF>
+IRQ         7<CRLF>
+DMA_8_BIT   1<CRLF>
+DMA_16_BIT  5<CRLF>
+-- MDI.INI --
+DEVICE      Roland MPU-401 or 100% compatible<CRLF>
+DRIVER      MPU401.MDI<CRLF>
+IO_ADDR     330h<CRLF>
+IRQ         -1<CRLF>
+DMA_8_BIT   -1<CRLF>
+DMA_16_BIT  -1<CRLF>
+=== custom ===
+args: -conf /runtime/hioctane/dosbox-staging.conf -noprimaryconf -nolocalconf -exit
+-- dosbox-staging.conf --
+[sdl]
+fullscreen = false
+windowresolution = default
+output = opengl
+vsync = off
+
+[dosbox]
+machine = svga_s3
+memsize = 32
+
+[render]
+aspect = false
+glshader = sharp
+
+[cpu]
+core = auto
+cputype = pentium_mmx
+cpu_cycles = fixed 50000
+
+[mixer]
+rate = 44100
+
+[midi]
+mididevice = none
+
+[sblaster]
+sbtype = sb16
+sbbase = 220
+irq = 7
+dma = 1
+hdma = 5
+
+[joystick]
+joysticktype = none
+
+[autoexec]
+mount c "/runtime/hioctane/c_drive"
+mount d "/games/Hi-Octane" -t cdrom
+d:
+hioctane.bat
+exit
+-- MDI.INI --
+DEVICE      None<CRLF>
+DRIVER      None<CRLF>
+IO_ADDR     -1<CRLF>
+IRQ         -1<CRLF>
+DMA_8_BIT   -1<CRLF>
+DMA_16_BIT  -1<CRLF>

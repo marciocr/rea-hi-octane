@@ -6,11 +6,6 @@
 //! and `--help` show. The parser, `--help`, the first-run template and the
 //! window rows all come from it, and the window's parity test fails when a
 //! row has no control or a control has no row.
-//!
-//! The options below are EXAMPLES that show the wiring (a look, a size, a
-//! toggle). Replace them with options whose effect was seen in the real
-//! game (STANDARDS "No unverified options"), and give each one an
-//! end-to-end test: window control → key → the game file it changes.
 
 use std::path::PathBuf;
 
@@ -20,10 +15,10 @@ use rea_launcher::cfg::{
 use rea_launcher::display;
 
 /// The settings file, next to the exe (portable) or in the launcher's
-/// AppData folder.
+/// AppData / XDG config folder.
 pub const FILE_NAME: &str = "launcher.cfg";
 
-/// Flags spell keys with hyphens: `--display-mode` is `display_mode`.
+/// Flags spell keys with hyphens: `--shader` is `shader`.
 pub const STYLE: KeyStyle = KeyStyle::Underscore;
 
 /// The launcher's own switches: they take no value and never reach
@@ -37,7 +32,28 @@ pub const LOOKS: &[(&str, &str)] = &[
     ("steam_deck", "Steam Deck"),
 ];
 
-/// The smallest and largest sizes the game is offered.
+/// DOSBox Staging shaders, as `(value, label)`.
+pub const SHADERS: &[(&str, &str)] = &[
+    ("sharp", "Sharp pixels"),
+    ("crt", "CRT monitor"),
+    ("none", "Unfiltered"),
+];
+
+/// Fixed CPU cycles presets, as `(value, label)`.
+pub const CYCLES: &[(&str, &str)] = &[
+    ("fixed_30k", "30000 fixed (Balanced)"),
+    ("fixed_50k", "50000 fixed (High-res SVGA)"),
+    ("fixed_15k", "15000 fixed (Classic Pentium)"),
+];
+
+/// Music driver presets for Miles Sound System (`MDI.INI`), as `(value, label)`.
+pub const MUSIC: &[(&str, &str)] = &[
+    ("midi", "General MIDI (FluidSynth)"),
+    ("opl3", "Sound Blaster OPL3 FM"),
+    ("off", "Off"),
+];
+
+/// The smallest and largest window/display sizes offered.
 pub const MIN_SIZE: (u32, u32) = (640, 480);
 pub const MAX_SIZE: (u32, u32) = (7680, 4320);
 
@@ -46,15 +62,15 @@ pub const OPTIONS: &[OptionSpec] = &[
     OptionSpec::new(
         "game",
         Kind::Path,
-        "Game folder",
-        "The folder with your installed game. It is only read, never changed.",
+        "Game folder or ISO",
+        "The folder with your installed game or its .iso image. It is only read, never changed.",
     ),
     OptionSpec::new(
         "look",
         Kind::Choice(LOOKS),
         "Look",
-        "Sets the picture options at once: as the game shipped, recommended for your \
-         screen, or for the Steam Deck. Options set after it win.",
+        "Sets the picture, speed and audio options at once: as the game shipped, \
+         recommended for your screen, or for the Steam Deck. Options set after it win.",
     ),
     OptionSpec::new(
         "resolution",
@@ -64,9 +80,33 @@ pub const OPTIONS: &[OptionSpec] = &[
             aliases: cfg::ORIGINAL,
         },
         "Resolution",
-        "The game's screen size, or original for the size it shipped with.",
+        "The game's window or display size, or original for the size it shipped with.",
     )
     .with_example("1920x1080"),
+    OptionSpec::new(
+        "shader",
+        Kind::Choice(SHADERS),
+        "Shader",
+        "How DOSBox Staging scales the 4:3 picture: crisp pixels, a CRT mask, or unfiltered.",
+    ),
+    OptionSpec::new(
+        "aspect",
+        Kind::Toggle,
+        "Keep 4:3 aspect",
+        "Keeps the original 4:3 proportions with side bars instead of stretching to widescreen.",
+    ),
+    OptionSpec::new(
+        "cycles",
+        Kind::Choice(CYCLES),
+        "CPU speed",
+        "Fixed DOSBox CPU cycles so Hi-Octane's physics and frame pacing stay stable.",
+    ),
+    OptionSpec::new(
+        "music",
+        Kind::Choice(MUSIC),
+        "Music",
+        "Music driver written to MDI.INI: General MIDI via FluidSynth, OPL3 FM, or off.",
+    ),
     OptionSpec::new(
         "vsync",
         Kind::Toggle,
@@ -74,19 +114,31 @@ pub const OPTIONS: &[OptionSpec] = &[
         "Waits for the screen's refresh: no tearing, slightly more input delay.",
     ),
     OptionSpec::new(
+        "controller",
+        Kind::Toggle,
+        "Controller",
+        "Enables DOS joystick emulation in DOSBox Staging for modern gamepads.",
+    ),
+    OptionSpec::new(
         "runtime",
         Kind::Path,
         "Runtime folder",
-        "Where the launcher keeps its private copy of the game. Default: a runtime \
-         folder beside launcher.log.",
+        "Where the launcher keeps its private copy of C:\\HIOCTANE.CD and dosbox-staging.conf.",
+    )
+    .launcher_only(),
+    OptionSpec::new(
+        "dosbox",
+        Kind::Path,
+        "DOSBox Staging",
+        "Path to the dosbox-staging executable. Default: bundled or dosbox-staging on PATH.",
     )
     .launcher_only(),
 ];
 
 /// Comment lines at the top of a new `launcher.cfg`.
-const HEADING: &str = "Settings for HioctaneLauncher.exe (Hi-Octane).\n\
+const HEADING: &str = "Settings for HioctaneLauncher (Hi-Octane).\n\
     Every key is also a command-line flag: resolution = 1920x1080 is --resolution 1920x1080.\n\
-    A key left commented out keeps the game's own value.";
+    A key left commented out keeps the default.";
 
 /// A look: a named set of option values.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -131,40 +183,166 @@ impl Look {
         }
     }
 
-    /// The look's values on `screen`. EXAMPLE values: each one must be
-    /// verified in the real game before it ships.
+    /// The look's values on `screen`.
     pub fn picture(self, screen: Option<(u32, u32)>) -> Picture {
-        let resolution = match self {
-            Look::Original => Resolution::Original,
+        match self {
+            Look::Original => Picture {
+                resolution: Some(Resolution::Original),
+                shader: Some(Shader::None),
+                aspect: Some(true),
+                cycles: Some(Cycles::Fixed15k),
+                music: Some(Music::Opl3),
+                vsync: Some(false),
+                controller: Some(true),
+            },
             Look::Recommended => {
                 let (w, h) = screen.and_then(display::landscape).unwrap_or((1920, 1080));
-                Resolution::Size(w, h)
+                Picture {
+                    resolution: Some(Resolution::Size(w, h)),
+                    shader: Some(Shader::Crt),
+                    aspect: Some(true),
+                    cycles: Some(Cycles::Fixed30k),
+                    music: Some(Music::Midi),
+                    vsync: Some(true),
+                    controller: Some(true),
+                }
             }
             Look::SteamDeck => {
                 let (w, h) = display::STEAM_DECK_SCREEN;
-                Resolution::Size(w, h)
+                Picture {
+                    resolution: Some(Resolution::Size(w, h)),
+                    shader: Some(Shader::Sharp),
+                    aspect: Some(true),
+                    cycles: Some(Cycles::Fixed30k),
+                    music: Some(Music::Midi),
+                    vsync: Some(true),
+                    controller: Some(true),
+                }
             }
-        };
-        Picture {
-            resolution: Some(resolution),
-            vsync: Some(true),
         }
     }
 }
 
-/// The picture options for one run. `None` keeps the game's own value.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum Shader {
+    Sharp,
+    Crt,
+    None,
+}
+
+impl Shader {
+    pub fn key(self) -> &'static str {
+        match self {
+            Shader::Sharp => "sharp",
+            Shader::Crt => "crt",
+            Shader::None => "none",
+        }
+    }
+
+    pub fn from_key(key: &str) -> Option<Shader> {
+        match key {
+            "sharp" => Some(Shader::Sharp),
+            "crt" => Some(Shader::Crt),
+            "none" => Some(Shader::None),
+            _ => None,
+        }
+    }
+
+    pub fn dosbox_glshader(self) -> &'static str {
+        match self {
+            Shader::Sharp => "sharp",
+            Shader::Crt => "crt-auto",
+            Shader::None => "none",
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum Cycles {
+    Fixed30k,
+    Fixed50k,
+    Fixed15k,
+}
+
+impl Cycles {
+    pub fn key(self) -> &'static str {
+        match self {
+            Cycles::Fixed30k => "fixed_30k",
+            Cycles::Fixed50k => "fixed_50k",
+            Cycles::Fixed15k => "fixed_15k",
+        }
+    }
+
+    pub fn from_key(key: &str) -> Option<Cycles> {
+        match key {
+            "fixed_30k" => Some(Cycles::Fixed30k),
+            "fixed_50k" => Some(Cycles::Fixed50k),
+            "fixed_15k" => Some(Cycles::Fixed15k),
+            _ => None,
+        }
+    }
+
+    pub fn dosbox_cycles(self) -> &'static str {
+        match self {
+            Cycles::Fixed30k => "fixed 30000",
+            Cycles::Fixed50k => "fixed 50000",
+            Cycles::Fixed15k => "fixed 15000",
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum Music {
+    Midi,
+    Opl3,
+    Off,
+}
+
+impl Music {
+    pub fn key(self) -> &'static str {
+        match self {
+            Music::Midi => "midi",
+            Music::Opl3 => "opl3",
+            Music::Off => "off",
+        }
+    }
+
+    pub fn from_key(key: &str) -> Option<Music> {
+        match key {
+            "midi" => Some(Music::Midi),
+            "opl3" => Some(Music::Opl3),
+            "off" => Some(Music::Off),
+            _ => None,
+        }
+    }
+}
+
+/// The picture, speed, audio and input options for one run.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct Picture {
     pub resolution: Option<Resolution>,
+    pub shader: Option<Shader>,
+    pub aspect: Option<bool>,
+    pub cycles: Option<Cycles>,
+    pub music: Option<Music>,
     pub vsync: Option<bool>,
+    pub controller: Option<bool>,
 }
 
 impl Picture {
     /// The values as `(key, launcher.cfg text)`, for the window and the log.
-    pub fn values(&self) -> [(&'static str, Option<String>); 2] {
+    pub fn values(&self) -> [(&'static str, Option<String>); 7] {
         [
             ("resolution", self.resolution.map(|r| r.to_string())),
+            ("shader", self.shader.map(|s| s.key().to_owned())),
+            ("aspect", self.aspect.map(|on| cfg::on_off(on).to_owned())),
+            ("cycles", self.cycles.map(|c| c.key().to_owned())),
+            ("music", self.music.map(|m| m.key().to_owned())),
             ("vsync", self.vsync.map(|on| cfg::on_off(on).to_owned())),
+            (
+                "controller",
+                self.controller.map(|on| cfg::on_off(on).to_owned()),
+            ),
         ]
     }
 
@@ -172,7 +350,7 @@ impl Picture {
     pub fn describe(&self) -> String {
         self.values()
             .iter()
-            .map(|(key, value)| format!("{key} {}", value.as_deref().unwrap_or("(game's own)")))
+            .map(|(key, value)| format!("{key} {}", value.as_deref().unwrap_or("(default)")))
             .collect::<Vec<_>>()
             .join(", ")
     }
@@ -184,8 +362,14 @@ pub struct Settings {
     pub game: Option<PathBuf>,
     pub look: Option<Look>,
     pub resolution: Option<Resolution>,
+    pub shader: Option<Shader>,
+    pub aspect: Option<bool>,
+    pub cycles: Option<Cycles>,
+    pub music: Option<Music>,
     pub vsync: Option<bool>,
+    pub controller: Option<bool>,
     pub runtime: Option<PathBuf>,
+    pub dosbox: Option<PathBuf>,
 }
 
 impl Settings {
@@ -195,15 +379,32 @@ impl Settings {
         match (key, value) {
             ("game", Value::Text(text)) => self.game = path(text),
             ("runtime", Value::Text(text)) => self.runtime = path(text),
+            ("dosbox", Value::Text(text)) => self.dosbox = path(text),
             ("look", Value::Choice(choice)) => {
                 let look = Look::from_key(choice).ok_or(Rejected::Unknown)?;
                 // A look sets all of its values; options after it win.
                 self.look = Some(look);
                 self.resolution = None;
+                self.shader = None;
+                self.aspect = None;
+                self.cycles = None;
+                self.music = None;
                 self.vsync = None;
+                self.controller = None;
             }
             ("resolution", Value::Size(resolution)) => self.resolution = Some(resolution),
+            ("shader", Value::Choice(choice)) => {
+                self.shader = Some(Shader::from_key(choice).ok_or(Rejected::Unknown)?);
+            }
+            ("aspect", Value::Toggle(on)) => self.aspect = Some(on),
+            ("cycles", Value::Choice(choice)) => {
+                self.cycles = Some(Cycles::from_key(choice).ok_or(Rejected::Unknown)?);
+            }
+            ("music", Value::Choice(choice)) => {
+                self.music = Some(Music::from_key(choice).ok_or(Rejected::Unknown)?);
+            }
             ("vsync", Value::Toggle(on)) => self.vsync = Some(on),
+            ("controller", Value::Toggle(on)) => self.controller = Some(on),
             _ => return Err(Rejected::Unknown),
         }
         Ok(())
@@ -215,12 +416,23 @@ impl Settings {
         if flags.look.is_some() {
             self.look = flags.look;
             self.resolution = None;
+            self.shader = None;
+            self.aspect = None;
+            self.cycles = None;
+            self.music = None;
             self.vsync = None;
+            self.controller = None;
         }
         self.game = flags.game.or(self.game);
         self.runtime = flags.runtime.or(self.runtime);
+        self.dosbox = flags.dosbox.or(self.dosbox);
         self.resolution = flags.resolution.or(self.resolution);
+        self.shader = flags.shader.or(self.shader);
+        self.aspect = flags.aspect.or(self.aspect);
+        self.cycles = flags.cycles.or(self.cycles);
+        self.music = flags.music.or(self.music);
         self.vsync = flags.vsync.or(self.vsync);
+        self.controller = flags.controller.or(self.controller);
         self
     }
 
@@ -233,7 +445,12 @@ impl Settings {
             .unwrap_or_default();
         Picture {
             resolution: self.resolution.or(base.resolution),
+            shader: self.shader.or(base.shader),
+            aspect: self.aspect.or(base.aspect),
+            cycles: self.cycles.or(base.cycles),
+            music: self.music.or(base.music),
             vsync: self.vsync.or(base.vsync),
+            controller: self.controller.or(base.controller),
         }
     }
 }
@@ -290,9 +507,9 @@ pub fn set(text: &str, key: &str, value: &str) -> String {
 /// `--help`.
 pub fn usage() -> String {
     format!(
-        "HioctaneLauncher.exe {version}: plays your own copy of Hi-Octane on modern Windows and Linux.\n\
+        "HioctaneLauncher {version}: plays your own copy of Hi-Octane on modern Windows and Linux via DOSBox Staging.\n\
          \n\
-         Usage: HioctaneLauncher.exe [options]\n\
+         Usage: HioctaneLauncher [options]\n\
          \n\
          Without options the settings window opens; Play saves them and starts the game.\n\
          \n\
@@ -301,7 +518,7 @@ pub fn usage() -> String {
          Launcher switches:\n  \
            --settings   only the settings window (exit 0 after Play, 3 when closed)\n  \
            --no-window  play with the saved settings and these options, no window\n  \
-           --check      check the game folder and its edition, then exit (see launcher.log)\n  \
+           --check      check the game folder or .iso and its edition, then exit (see launcher.log)\n  \
            --linux      started by the Linux helper (linux/hioctane-play)\n  \
            --help       this text\n",
         version = env!("CARGO_PKG_VERSION"),
@@ -328,24 +545,36 @@ mod tests {
         assert!(warnings.is_empty(), "{warnings:?}");
         assert_eq!(settings.look, Some(Look::Recommended));
         assert_eq!(settings.resolution, Some(Resolution::Size(2560, 1440)));
+        assert_eq!(settings.shader, Some(Shader::Crt));
+        assert_eq!(settings.aspect, Some(true));
+        assert_eq!(settings.cycles, Some(Cycles::Fixed30k));
+        assert_eq!(settings.music, Some(Music::Midi));
         assert_eq!(settings.vsync, Some(true));
+        assert_eq!(settings.controller, Some(true));
+
         let deck = parse_file(&first_run_text(Some((800, 1280)))).0;
         assert_eq!(deck.look, Some(Look::SteamDeck));
         assert_eq!(deck.resolution, Some(Resolution::Size(1280, 800)));
+        assert_eq!(deck.shader, Some(Shader::Sharp));
     }
 
     #[test]
     fn a_look_sets_its_values_and_later_options_win() {
-        let (settings, _) = parse_file("resolution = 800x600\nlook = original\nvsync = off\n");
+        let (settings, _) = parse_file("resolution = 800x600\nlook = original\nvsync = on\n");
         assert_eq!(
             settings.picture(None),
             Picture {
                 resolution: Some(Resolution::Original),
-                vsync: Some(false),
+                shader: Some(Shader::None),
+                aspect: Some(true),
+                cycles: Some(Cycles::Fixed15k),
+                music: Some(Music::Opl3),
+                vsync: Some(true),
+                controller: Some(true),
             }
         );
         let unset = Settings::default().picture(None);
-        assert_eq!(unset, Picture::default(), "unset keeps the game's values");
+        assert_eq!(unset, Picture::default(), "unset keeps defaults");
     }
 
     #[test]

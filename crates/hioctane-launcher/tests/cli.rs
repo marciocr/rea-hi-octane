@@ -1,6 +1,5 @@
 //! The command line end to end: every flag, `--help`, bad values and their
-//! messages, `--check`; on Windows (and under `sdk/scripts/wine-test`) the
-//! real HioctaneLauncher.exe too.
+//! messages, `--check`; and the real HioctaneLauncher binary on Linux and Windows.
 
 use std::path::{Path, PathBuf};
 
@@ -63,8 +62,6 @@ fn modes_follow_the_family_flags() {
 #[test]
 fn the_player_sees_the_errors_of_the_helpers_game_run() {
     let watching = |args: &[&str], wine: bool| parse(args).unwrap().audience(wine).interactive;
-    // `<id>-play` and the AppImage start the game run like this, for a
-    // player in front of the screen: errors must reach them as dialogs.
     assert!(watching(&["--no-window", "--linux"], true));
     assert!(
         watching(&["--no-window"], true),
@@ -72,9 +69,7 @@ fn the_player_sees_the_errors_of_the_helpers_game_run() {
     );
     assert!(watching(&[], false), "a double-clicked launcher");
     assert!(!watching(&["--no-window"], false), "a script on Windows");
-    // The helper's settings window shows its own messages.
     assert!(!watching(&["--settings", "--linux"], true));
-    // The helper reads --check's output and exit code itself.
     assert!(!watching(&["--check", "--linux"], true));
     assert!(parse(&["--check"]).unwrap().is_action());
     assert!(!parse(&["--no-window"]).unwrap().is_action());
@@ -161,11 +156,6 @@ fn check_needs_a_game_folder_with_a_known_edition() {
     );
 }
 
-/// The real program, as the Linux helper runs it. `--linux` because under
-/// Wine (`sdk/scripts/wine-test`) a run without it is a player's: its
-/// messages are dialogs, and a dialog would wait forever in a headless
-/// test. The SDK's audience rule is tested above.
-#[cfg(windows)]
 mod program {
     use super::*;
     use std::process::{Command, Output};
@@ -176,9 +166,16 @@ mod program {
             .args(args)
             .arg("--linux")
             .env("LOCALAPPDATA", &home)
+            .env("XDG_DATA_HOME", &home)
+            .env_remove("DISPLAY")
+            .env_remove("WAYLAND_DISPLAY")
             .output()
             .unwrap();
-        (output, home.join("HioctaneLauncher").join("launcher.log"))
+        #[cfg(windows)]
+        let log = home.join("HioctaneLauncher").join("launcher.log");
+        #[cfg(not(windows))]
+        let log = home.join("hioctane-launcher").join("launcher.log");
+        (output, log)
     }
 
     fn text(bytes: &[u8]) -> String {
@@ -196,7 +193,8 @@ mod program {
     fn a_bad_flag_exits_2_with_its_message() {
         let (output, log) = run("bad", &["--vsync", "maybe"]);
         assert_eq!(output.status.code(), Some(cli::USAGE_ERROR));
-        assert!(text(&output.stdout).contains("--vsync needs on or off"));
+        let combined = format!("{}{}", text(&output.stdout), text(&output.stderr));
+        assert!(combined.contains("--vsync needs on or off"), "{combined}");
         assert!(
             std::fs::read_to_string(log)
                 .unwrap()
@@ -212,22 +210,12 @@ mod program {
         let (output, log) = run("unknown", &["--check", "--game", &game]);
         assert_eq!(output.status.code(), Some(cli::REFUSED));
         let digest = identify::hex(&identify::sha256(b"some other build"));
-        assert!(text(&output.stdout).contains(&digest));
+        let combined = format!("{}{}", text(&output.stdout), text(&output.stderr));
+        assert!(combined.contains(&digest), "{combined}");
         let log = std::fs::read_to_string(log).unwrap();
         assert!(
             log.contains(&digest) && log.contains(edition::UNKNOWN_EDITION_ISSUE),
             "{log}"
         );
     }
-}
-
-#[cfg(not(windows))]
-#[test]
-fn the_program_says_it_is_for_windows() {
-    let output = std::process::Command::new(env!("CARGO_BIN_EXE_HioctaneLauncher"))
-        .arg("--help")
-        .output()
-        .unwrap();
-    assert_eq!(output.status.code(), Some(cli::USAGE_ERROR));
-    assert!(String::from_utf8_lossy(&output.stderr).contains("Windows program"));
 }

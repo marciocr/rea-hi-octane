@@ -1,4 +1,4 @@
-//! Finding and identifying HIOCTANE.EXE in a game folder.
+//! Finding and identifying HIOCTANE.EXE in a game folder or .iso.
 
 use std::path::PathBuf;
 
@@ -18,7 +18,7 @@ fn scratch(name: &str) -> PathBuf {
 fn a_missing_folder_or_exe_is_named() {
     let dir = scratch("missing");
     let none = edition::find(&dir.join("nowhere")).unwrap_err();
-    assert!(none.contains("There is no folder"), "{none}");
+    assert!(none.contains("There is no game folder or .iso"), "{none}");
     let no_exe = edition::find(&dir).unwrap_err();
     assert!(no_exe.contains(edition::GAME_EXE), "{no_exe}");
 }

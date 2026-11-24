@@ -1,78 +1,153 @@
-//! The private runtime copy of the game folder (`rea_launcher::runtime`).
+//! The private runtime environment (`rea_launcher::runtime`, `rea_launcher::saves`).
 //!
-//! The player's folder is only read. The launcher brings its files into a
-//! runtime folder of its own and changes only that copy: every write there
-//! is a whole-file swap (`rea_launcher::fsx`). [`GamePolicy`] says which
-//! files are large read-only data (hard-linked when the disk allows),
-//! which the game writes itself (never overwritten once present: saves,
-//! its own settings) and which the launcher places (components, generated
-//! configuration). Fill it in from Phase 2 of the playbook.
+//! Hi-Octane's CD or game folder is read-only. DOSBox Staging mounts it as `D:`,
+//! while `C:` is a private writable directory `<runtime>/c_drive/` holding
+//! `HIOCTANE.CD/{SOUND,SAVE,SCRSHOTS,FLICS}`, generated `DIG.INI`/`MDI.INI`,
+//! and `dosbox-staging.conf`. Every launcher-owned write is a whole-file swap
+//! (`rea_launcher::fsx`).
 
+use std::fs;
 use std::io;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
-use rea_launcher::paths;
-use rea_launcher::runtime::{self, Policy, Stamp, SyncReport};
+use rea_launcher::runtime::{Policy, Stamp};
+use rea_launcher::saves::{FirstRun, Mirror};
+use rea_launcher::{fsx, paths};
+
+use crate::edition::SourceKind;
+use crate::plan::Plan;
 
 /// The runtime's record of what it brought over.
 pub const MANIFEST: &str = ".hioctane-manifest";
 
-/// What Hi-Octane does with its files.
+/// What Hi-Octane does with its files if a folder is synced.
 pub struct GamePolicy;
 
 impl Policy for GamePolicy {
-    /// Static data the game only reads (never anything it opens for
-    /// writing). Nothing yet: everything is copied.
-    fn link(&self, _rel: &str) -> bool {
-        false
+    /// Static read-only assets that may be hard-linked when synced.
+    fn link(&self, rel: &str) -> bool {
+        let upper = rel.to_ascii_uppercase();
+        upper.starts_with("DATA/")
+            || upper.starts_with("MAPS/")
+            || upper.starts_with("OBJECTS/")
+            || (upper.starts_with("SOUND/")
+                && (upper.ends_with(".DAT") || upper.ends_with(".SBK") || upper.ends_with(".GUS")))
     }
 
-    /// Files the game writes: saves, its own settings. Copied once, then
-    /// left as the game keeps them. Nothing known yet.
-    fn game_written(&self, _rel: &str, _source: Stamp) -> bool {
-        false
+    /// Files the game writes: saves, screenshots, flics.
+    fn game_written(&self, rel: &str, _source: Stamp) -> bool {
+        let upper = rel.to_ascii_uppercase();
+        upper.starts_with("C_DRIVE/HIOCTANE.CD/SAVE/")
+            || upper.starts_with("C_DRIVE/HIOCTANE.CD/SCRSHOTS/")
+            || upper.starts_with("C_DRIVE/HIOCTANE.CD/FLICS/")
     }
 
-    /// Files the launcher places itself. Nothing yet.
-    fn owned(&self, _rel: &str, _source: Stamp) -> bool {
-        false
+    /// Files the launcher owns and regenerates on every launch.
+    fn owned(&self, rel: &str, _source: Stamp) -> bool {
+        let upper = rel.to_ascii_uppercase();
+        upper == "DOSBOX-STAGING.CONF"
+            || upper == "C_DRIVE/HIOCTANE.CD/SOUND/DIG.INI"
+            || upper == "C_DRIVE/HIOCTANE.CD/SOUND/MDI.INI"
     }
 }
 
-/// Brings the game folder into `runtime`, which may never overlap it.
-pub fn prepare(game: &Path, runtime: &Path) -> Result<SyncReport, String> {
-    paths::check_separate(game, runtime)?;
-    sync(game, runtime).map_err(|error| format!("Cannot prepare {}: {error}", runtime.display()))
+/// Checks that `runtime` does not overlap `source`, creates the `C:\HIOCTANE.CD`
+/// directory layout, and writes `dosbox-staging.conf`, `DIG.INI`, and `MDI.INI`.
+pub fn prepare(source: &SourceKind, runtime: &Path, plan: &Plan) -> Result<(), String> {
+    let check_base = match source {
+        SourceKind::Folder(dir) => dir.as_path(),
+        SourceKind::Iso(iso) => iso.parent().unwrap_or(iso.as_path()),
+    };
+    paths::check_separate(check_base, runtime)?;
+    write_plan(runtime, plan)
+        .map_err(|error| format!("Cannot prepare {}: {error}", runtime.display()))
 }
 
-fn sync(game: &Path, runtime: &Path) -> io::Result<SyncReport> {
-    runtime::sync(game, runtime, &GamePolicy, MANIFEST)
+fn write_plan(runtime: &Path, plan: &Plan) -> io::Result<()> {
+    let cd_root = runtime.join("c_drive").join("HIOCTANE.CD");
+    for sub in ["SOUND", "SAVE", "SCRSHOTS", "FLICS"] {
+        fs::create_dir_all(cd_root.join(sub))?;
+    }
+    fsx::write_atomic(&runtime.join("dosbox-staging.conf"), &plan.dosbox_conf)?;
+    fsx::write_atomic(&cd_root.join("SOUND").join("DIG.INI"), &plan.dig_ini)?;
+    fsx::write_atomic(&cd_root.join("SOUND").join("MDI.INI"), &plan.mdi_ini)?;
+    Ok(())
+}
+
+/// Returns the runtime save folder (`<runtime>/c_drive/HIOCTANE.CD/SAVE`).
+pub fn runtime_saves(runtime: &Path) -> PathBuf {
+    runtime.join("c_drive").join("HIOCTANE.CD").join("SAVE")
+}
+
+/// Builds a [`Mirror`] between `<runtime>/c_drive/HIOCTANE.CD/SAVE` and
+/// `saves_dir` using `<runtime>/.hioctane-saves.state`.
+pub fn save_mirror<'a>(
+    runtime_saves_dir: &'a Path,
+    saves_dir: &'a Path,
+    state_file: &'a Path,
+) -> Mirror<'a> {
+    Mirror::folder(
+        runtime_saves_dir,
+        saves_dir,
+        state_file,
+        FirstRun::NewerWins,
+    )
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::fs;
+    use crate::config::Settings;
+    use crate::plan::plan;
 
     #[test]
-    fn the_game_is_copied_and_never_changed() {
-        let root =
-            std::env::temp_dir().join(format!("hioctane-runtime-test-{}", std::process::id()));
+    fn prepares_c_drive_and_writes_configs_without_touching_source() {
+        let root = std::env::temp_dir().join(format!("hioctane-rt-test-{}", std::process::id()));
         let _ = fs::remove_dir_all(&root);
-        let (game, rt) = (root.join("Jogos d'Ação"), root.join("runtime"));
-        fs::create_dir_all(game.join("data")).unwrap();
-        fs::write(game.join("HIOCTANE.EXE"), b"exe").unwrap();
-        fs::write(game.join("data/a.bin"), b"data").unwrap();
+        let game = root.join("Jogos d'Ação");
+        let rt = root.join("runtime");
+        fs::create_dir_all(&game).unwrap();
+        let source = SourceKind::Folder(game.clone());
+        let p = plan(&Settings::default(), Some((1920, 1080)), &source, &rt);
 
-        let report = prepare(&game, &rt).unwrap();
-        assert_eq!(report.brought, 2);
-        assert_eq!(fs::read(rt.join("data/a.bin")).unwrap(), b"data");
-        // A second run brings nothing new.
-        assert_eq!(prepare(&game, &rt).unwrap().brought, 0);
-        assert_eq!(fs::read(game.join("HIOCTANE.EXE")).unwrap(), b"exe");
+        prepare(&source, &rt, &p).unwrap();
+        assert!(rt.join("dosbox-staging.conf").is_file());
+        assert!(rt.join("c_drive/HIOCTANE.CD/SOUND/DIG.INI").is_file());
+        assert!(rt.join("c_drive/HIOCTANE.CD/SOUND/MDI.INI").is_file());
+        assert!(rt.join("c_drive/HIOCTANE.CD/SAVE").is_dir());
 
         // A runtime inside the game folder is refused.
-        assert!(prepare(&game, &game.join("runtime")).is_err());
+        assert!(prepare(&source, &game.join("runtime"), &p).is_err());
+        fs::remove_dir_all(&root).unwrap();
+    }
+
+    #[test]
+    fn save_mirror_round_trips_player_saves() {
+        let root = std::env::temp_dir().join(format!("hioctane-saves-test-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&root);
+        let rt_saves = root.join("rt_saves");
+        let player_saves = root.join("saves");
+        let state = root.join("saves.state");
+        fs::create_dir_all(&rt_saves).unwrap();
+        fs::create_dir_all(&player_saves).unwrap();
+
+        fs::write(player_saves.join("CHAMP0.DAT"), b"player-save").unwrap();
+        let mirror = save_mirror(&rt_saves, &player_saves, &state);
+        let moved = mirror.before().unwrap();
+        assert_eq!(moved.to_runtime, vec!["CHAMP0.DAT"]);
+        assert_eq!(
+            fs::read(rt_saves.join("CHAMP0.DAT")).unwrap(),
+            b"player-save"
+        );
+
+        fs::write(rt_saves.join("CHAMP0.DAT"), b"updated-in-game").unwrap();
+        let back = mirror.after().unwrap();
+        assert_eq!(back, vec!["CHAMP0.DAT"]);
+        assert_eq!(
+            fs::read(player_saves.join("CHAMP0.DAT")).unwrap(),
+            b"updated-in-game"
+        );
+
         fs::remove_dir_all(&root).unwrap();
     }
 }

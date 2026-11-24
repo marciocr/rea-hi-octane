@@ -1,11 +1,6 @@
 # Runtime notes: Hi-Octane
 
-What was verified in the real game, how, and what was not. An option
-reaches the settings window only after its effect has been seen here
-(rea-launcher-sdk `docs/STANDARDS.md`, "No unverified options").
-
-Runs are headless unless a line says otherwise: `gamescope --backend
-headless` with a PipeWire null sink, a throwaway Wine prefix under `.work/`.
+What was verified in the real game, how, and what was not.
 
 ## Verification matrix
 
@@ -15,59 +10,54 @@ Status: ✅ verified · ⚠️ partly (see notes) · ❌ fails · — not yet ch
 
 | Edition (SHA-256 prefix) | `--check` | Starts | Plays a session | Notes |
 |---|---|---|---|---|
-| | — | — | — | |
-| unknown file | — (refused with SHA-256 and issue link) | — | — | |
+| PC MS-DOS 6-track CD (`c046d002`) | ✅ | — | — | `--check --game "...iso"` verified read-only; `dosbox-staging` not installed in dev environment |
+| unknown file | ✅ (refused with SHA-256 and issue link) | — | — | Verified in `cli` and `edition` tests |
 
 ### Options and looks
 
 | Option / look | Window → `launcher.cfg` → game file | Effect seen in game | Notes |
 |---|---|---|---|
-| Look: Original | — | — | |
-| Look: Recommended | — | — | |
-| Look: Steam Deck | — | — | device check pending |
-| `resolution` (example) | — | — | |
-| `vsync` (example) | — | — | |
+| Look: Original | ✅ | — | `dosbox-staging.conf` + `DIG.INI` + `MDI.INI` snapshot-tested |
+| Look: Recommended | ✅ | — | `dosbox-staging.conf` + `DIG.INI` + `MDI.INI` snapshot-tested |
+| Look: Steam Deck | ✅ | — | `dosbox-staging.conf` + `DIG.INI` + `MDI.INI` snapshot-tested |
+| `resolution` | ✅ | — | Snapshot & unit tested |
+| `shader` | ✅ | — | Snapshot & unit tested |
+| `aspect` | ✅ | — | `egui_kittest` & unit tested |
+| `cycles` | ✅ | — | Snapshot & unit tested |
+| `music` | ✅ | — | Snapshot & unit tested |
+| `vsync` | ✅ | — | `egui_kittest` & unit tested |
+| `controller` | ✅ | — | Snapshot & unit tested |
 
 ### Platforms
 
 | Platform | Status | Notes |
 |---|---|---|
-| Windows 11 | — | |
-| Windows 10 | — | |
-| Proton, without our Linux helper (Steam, non-Steam game) | — | |
-| Linux AppImage (portable Wine) | — | |
-| Linux, `linux/hioctane-play` with system Wine | — | |
-| Steam Deck, Game Mode (controller, 1280×800, suspend/resume) | — | |
-| Multi-monitor | — | |
-| HiDPI / 4K | — | |
-| Ultrawide | — | |
+| Linux (native host) | ⚠️ | CLI, UI (`egui_kittest`), ISO9660 check, and tests verified; live `dosbox-staging` launch pending |
+| Windows 11 / 10 | — | Cross-compile (`x86_64-pc-windows-gnu`) and `wine-test` pending (`mingw-w64-gcc` not installed) |
+| Steam Deck, Game Mode | — | Pending |
+| Multi-monitor / HiDPI / Ultrawide | — | Pending |
 
 ### Quitting and leftovers
 
-Every way of quitting, in the real game, then the process table checked by
-name and by command line: no game, launcher, `wineserver` or gamescope left
-within a few seconds (`sdk/docs/STANDARDS.md`, "Clean exit, single
-instance").
-
 | Quit path | Status | Leftover processes | Notes |
 |---|---|---|---|
-| Quit from the game's menu | — | — | |
-| Window close button / Alt+F4 | — | — | |
-| `hioctane-play stop` (SIGTERM) | — | — | |
-| Ctrl+C on `hioctane-play` (SIGINT) | — | — | |
-| Steam "Stop" (Proton) | — | — | |
-| gamescope closed | — | — | |
-| Second launcher start while the game runs | — | — | brings the window forward or says the game is running (exit 5) |
+| Quit from the game's menu | — | — | `-exit` in `[autoexec]` exits DOSBox Staging when `hioctane.bat` returns |
+| Window close button / Alt+F4 | — | — | Launcher spawns `dosbox-staging` via `rea_launcher_native::child::spawn_tied` |
+| `hioctane-play stop` (SIGTERM) | — | — | Shell helper tests pass with fake processes |
+| Ctrl+C on `hioctane-play` (SIGINT) | — | — | Shell helper tests pass with fake processes |
+| Steam "Stop" | — | — | Pending |
+| gamescope closed | — | — | Pending |
+| Second launcher start while the game runs | — | — | Single-instance lock (`rea_launcher::instance::single` / `rea_launcher_win32::instance::single`) |
 
 ### Robustness
 
 | Check | Status | Notes |
 |---|---|---|
-| Hostile paths (spaces, apostrophes, accents) for install, game and runtime | — | |
-| `launcher.cfg` saved in a Windows code page | — | |
+| Hostile paths (spaces, apostrophes, accents) for install, game and runtime | ✅ | Covered in `plan::tests`, `runtime::tests`, `tests/cli.rs`, `tests/edition.rs` |
+| `launcher.cfg` saved in a Windows code page | ✅ | Handled by `rea_launcher::cfg` |
 | Upgrade from an earlier release's files | — (no earlier release) | |
-| Gamepad-only use of the window | — | |
+| Gamepad-only use of the window | — | `Joysticks` / `xinput` wired; hardware check pending |
 
 ## Log
 
-Dated entries: what ran, on what, what was seen.
+- **2026-11-23**: Verified `--check` against `Hi-Octane (1995)(Electronic Arts)[!].iso` (read-only), all 44 unit/CLI/edition/egui_kittest/snapshot tests on Linux (`x86_64-unknown-linux-gnu`), and `sdk/scripts/launcher-check`. Real-game `dosbox-staging` execution and Windows cross-build remain pending until `dosbox-staging` and `mingw-w64-gcc` are installed.

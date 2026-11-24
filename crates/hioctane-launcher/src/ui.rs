@@ -1,39 +1,31 @@
-//! The settings window, on `rea_launcher_ui`.
+//! The settings window, on `rea_launcher_ui` (native on both Linux and Windows).
 //!
 //! [`draw`] is the whole window as a function of [`Window`], so the
 //! headless tests below drive the real widgets (egui_kittest) on the host
-//! and under `sdk/scripts/wine-test`; `show` wraps it in eframe on Windows.
-//!
-//! Layout: the hero image strip on the left, the title and status, the
-//! Play tab (game folder and look cards) and the Picture tab (every other
-//! option row of `config::OPTIONS`), the footer with the Play plate.
-//! Any change to the window's look or layout goes through a design skill
-//! (docs/STANDARDS.md "Settings window and CLI").
+//! and under `sdk/scripts/wine-test`; [`show`] wraps it in `eframe`.
 
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
+use std::time::Duration;
 
 use rea_launcher::cfg::{OptionSpec, spec};
+use rea_launcher::fsx;
+use rea_launcher_ui::eframe;
 use rea_launcher_ui::egui::{self, Align2, Rect, RichText, TextureHandle, pos2, vec2};
+use rea_launcher_ui::pad::{self, Nav, PadNav};
 use rea_launcher_ui::spec::{mark_rendered, spec_path_row, spec_row};
-use rea_launcher_ui::theme::{body, condensed};
+use rea_launcher_ui::theme::{self, body, condensed};
 use rea_launcher_ui::widgets::{self, Crop, LookCard};
-use rea_launcher_ui::window::Layout;
+use rea_launcher_ui::window::{Layout, SIZE, WindowFit};
 
-use crate::config::{Look, OPTIONS};
+use crate::config::{self, Cycles, Look, Music, OPTIONS, Shader};
 use crate::edition;
 use crate::form::Form;
-use crate::palette::{ACCENT, BASE, ERROR, INK, MUTED, PANEL};
+use crate::palette::{ACCENT, BASE, ERROR, INK, METRICS, MUTED, PALETTE, PANEL};
 
 /// Width of the hero image strip.
 pub const PHOTO_W: f32 = 280.0;
 
-/// The hero image (JPEG, a few hundred KB at most). Empty slot for now:
-/// research imagery per docs/STANDARDS.md ("Give the window the game's
-/// identity": freely licensed photos of the real subject first, official
-/// art only with the owner's recorded decision, else an original
-/// illustration; never anything taken out of the game's files). Then put
-/// it in `assets/` and set `Some(include_bytes!("../assets/hero.jpg"))`,
-/// record it in THIRD_PARTY.md and fill [`HERO_CREDIT`].
+/// Optional hero JPEG slot (never taken from game files).
 pub const HERO_JPEG: Option<&[u8]> = None;
 
 /// The image's credit (author, licence), shown under it when the licence
@@ -60,24 +52,24 @@ impl Tab {
     }
 }
 
-/// What the game-folder check found.
+/// What the game-source check found.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Check {
     Empty,
     /// A known edition, by name.
     Found(&'static str),
-    /// Why the folder cannot be played (an unknown edition names its
+    /// Why the path cannot be played (an unknown edition names its
     /// SHA-256 and the issue link).
     Problem(String),
 }
 
-/// Checks a game-folder text as typed or picked.
-pub fn check_game(folder: &str) -> Check {
-    let folder = folder.trim();
-    if folder.is_empty() {
+/// Checks a game folder or `.iso` path as typed or picked.
+pub fn check_game(path: &str) -> Check {
+    let path = path.trim();
+    if path.is_empty() {
         return Check::Empty;
     }
-    match edition::find(std::path::Path::new(folder)) {
+    match edition::find(Path::new(path)) {
         Ok(found) => Check::Found(found.edition.name),
         Err(problem) => Check::Problem(problem),
     }
@@ -92,9 +84,9 @@ pub struct Window {
     /// Started by the Linux helper.
     pub linux: bool,
     pub check: Check,
-    /// The folder text [`Window::check`] is for.
+    /// The path text [`Window::check`] is for.
     checked: String,
-    /// The folder picker (`dialog::pick_folder` on Windows).
+    /// The folder/ISO picker.
     pub pick: fn() -> Option<PathBuf>,
     pub hero: Option<TextureHandle>,
     /// A message that replaces the status line (a failed save).
@@ -169,16 +161,15 @@ pub fn draw(ui: &mut egui::Ui, w: &mut Window) {
             Tab::Picture => picture_tab(ui, w),
         });
     });
-    let hint = "Your game folder is never changed. Settings are saved when you press Play.";
+    let hint = "Your game folder or ISO is never changed. Settings are saved when you press Play.";
     if widgets::footer(ui, layout.footer, hint, w.ready()).clicked() {
         w.press_play();
     }
 }
 
-fn draw_hero(ui: &egui::Ui, rect: Rect, hero: Option<&TextureHandle>) {
+fn draw_hero(ui: &mut egui::Ui, rect: Rect, hero: Option<&TextureHandle>) {
     let painter = ui.painter();
     if hero.is_none() {
-        // The empty slot until the imagery is researched (HERO_JPEG).
         painter.rect_filled(rect, 0.0, PANEL);
     }
     widgets::hero_image(painter, rect, hero, Crop::Center, BASE);
@@ -200,7 +191,7 @@ fn status(ui: &mut egui::Ui, w: &Window) {
         (None, Check::Found(_)) if !problems.is_empty() => (problems.join(" "), ERROR),
         (None, Check::Found(_)) => ("Ready. Press Play or Enter.".to_owned(), MUTED),
         (None, _) => (
-            "First, show the launcher where the game is.".to_owned(),
+            "First, show the launcher where your game folder or .iso is.".to_owned(),
             MUTED,
         ),
     };
@@ -213,15 +204,11 @@ fn play_tab(ui: &mut egui::Ui, w: &mut Window) {
         w.error = None;
     }
     let (note, color) = match &w.check {
-        Check::Empty if w.linux => (
+        Check::Empty => (
             format!(
-                "Choose the folder with {}. Under Wine, Z:\\ is your Linux root folder.",
+                "Enter or pick the game folder or .iso containing {}.",
                 edition::GAME_EXE
             ),
-            MUTED,
-        ),
-        Check::Empty => (
-            format!("Choose the folder with {}.", edition::GAME_EXE),
             MUTED,
         ),
         Check::Found(name) => (format!("Found {name}."), ACCENT),
@@ -257,20 +244,31 @@ fn play_tab(ui: &mut egui::Ui, w: &mut Window) {
     widgets::note(ui, row("look").description);
 }
 
-/// A look card's note: its values in words.
+/// A look card's note: its values in plain words.
 fn look_note(look: Look, screen: Option<(u32, u32)>) -> String {
     let picture = look.picture(screen);
     let size = match picture.resolution {
         Some(rea_launcher::cfg::Resolution::Size(w, h)) => format!("{w}×{h}"),
-        Some(_) => "The game's own size".to_owned(),
-        None => "Your current size".to_owned(),
+        Some(_) => "Original size".to_owned(),
+        None => "Current size".to_owned(),
     };
-    let vsync = match picture.vsync {
-        Some(true) => ", VSync on.",
-        Some(false) => ", VSync off.",
-        None => ".",
+    let shader = match picture.shader {
+        Some(Shader::Crt) => "CRT",
+        Some(Shader::Sharp) => "Sharp",
+        Some(Shader::None) | None => "Unfiltered",
     };
-    format!("{size}{vsync}")
+    let cycles = match picture.cycles {
+        Some(Cycles::Fixed15k) => "15k",
+        Some(Cycles::Fixed30k) => "30k",
+        Some(Cycles::Fixed50k) => "50k",
+        None => "auto",
+    };
+    let music = match picture.music {
+        Some(Music::Midi) => "MIDI",
+        Some(Music::Opl3) => "OPL3",
+        Some(Music::Off) | None => "No music",
+    };
+    format!("{size}, {shader}, {cycles} cycles, {music}.")
 }
 
 /// Every option row that is not on the Play tab and has a window control.
@@ -288,129 +286,127 @@ fn picture_tab(ui: &mut egui::Ui, w: &mut Window) {
     }
 }
 
-#[cfg(windows)]
-pub use app::{Outcome, show};
+/// How the window ended.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Outcome {
+    /// Play was pressed; the settings are saved.
+    Play,
+    /// Closed without Play.
+    Closed,
+}
 
-#[cfg(windows)]
-mod app {
-    use std::path::{Path, PathBuf};
-    use std::time::Duration;
+struct App<'a> {
+    window: Window,
+    fit: WindowFit,
+    path: PathBuf,
+    text: String,
+    pad: PadNav,
+    #[cfg(not(windows))]
+    joysticks: rea_launcher_ui::pad::joystick::Joysticks,
+    pending: Vec<Nav>,
+    outcome: &'a mut Outcome,
+}
 
-    use rea_launcher::fsx;
-    use rea_launcher_ui::eframe;
-    use rea_launcher_ui::egui;
-    use rea_launcher_ui::pad::{self, Nav, PadNav};
-    use rea_launcher_ui::theme;
-    use rea_launcher_ui::widgets;
-    use rea_launcher_ui::window::{SIZE, WindowFit};
-    use rea_launcher_win32::{dialog, display, wine, xinput};
+/// Shows the settings window natively (Linux or Windows) and saves to `path`
+/// when Play is pressed.
+pub fn show(
+    path: &Path,
+    saved: Option<&str>,
+    linux: bool,
+    screen: Option<(u32, u32)>,
+) -> Result<Outcome, String> {
+    #[cfg(windows)]
+    let (fit, resolved_screen) = {
+        let scale = rea_launcher_win32::display::wine_dpi_scale();
+        let scr = screen.or_else(rea_launcher_win32::display::screen_size);
+        let fit = WindowFit::new(SIZE, rea_launcher_win32::wine::is_wine(), scr, scale)
+            .with_native_fit(true);
+        (fit, scr)
+    };
+    #[cfg(not(windows))]
+    let (fit, resolved_screen) = (WindowFit::new(SIZE, false, screen, 1.0), screen);
 
-    use super::{HERO_JPEG, Window, draw};
-    use crate::config;
-    use crate::palette::{METRICS, PALETTE};
-
-    /// How the window ended.
-    #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-    pub enum Outcome {
-        /// Play was pressed; the settings are saved.
-        Play,
-        /// Closed without Play.
-        Closed,
-    }
-
-    struct App<'a> {
-        window: Window,
-        fit: WindowFit,
-        path: PathBuf,
-        /// The `launcher.cfg` text the window's values are saved into.
-        text: String,
-        pad: PadNav,
-        pending: Vec<Nav>,
-        outcome: &'a mut Outcome,
-    }
-
-    /// Shows the window over `saved` (the `launcher.cfg` text, or `None` on
-    /// the first run) and saves to `path` when Play is pressed.
-    pub fn show(path: &Path, saved: Option<&str>, linux: bool) -> Result<Outcome, String> {
-        // Under Wine the window is created at its final size, with Wine's
-        // DPI scale divided out (read first: it also makes the process DPI
-        // aware before the screen size is taken).
-        let scale = display::wine_dpi_scale();
-        let screen = display::screen_size();
-        let fit = WindowFit::new(SIZE, wine::is_wine(), screen, scale).with_native_fit(true);
-        let options = fit.native_options(crate::WINDOW_TITLE);
-        let text = saved.map_or_else(|| config::first_run_text(screen), str::to_owned);
-        let mut outcome = Outcome::Closed;
-        eframe::run_native(
-            crate::WINDOW_TITLE,
-            options,
-            Box::new(|cc| {
-                theme::install_with(&cc.egui_ctx, &PALETTE, &METRICS);
-                let mut window = Window::new(&text, screen);
-                window.linux = linux;
-                window.pick = || dialog::pick_folder("Choose the folder with HIOCTANE.EXE");
-                window.hero =
-                    HERO_JPEG.and_then(|jpeg| widgets::load_jpeg(&cc.egui_ctx, "hero", jpeg));
-                Ok(Box::new(App {
-                    window,
-                    fit,
-                    path: path.to_path_buf(),
-                    text: text.clone(),
-                    pad: PadNav::default(),
-                    pending: Vec::new(),
-                    outcome: &mut outcome,
-                }))
-            }),
-        )
-        .map_err(|error| error.to_string())?;
-        Ok(outcome)
-    }
-
-    impl App<'_> {
-        fn save_and_close(&mut self, ctx: &egui::Context) {
-            let text = self.window.form.save(&self.text);
-            match fsx::write_atomic(&self.path, text) {
-                Ok(()) => {
-                    *self.outcome = Outcome::Play;
-                    ctx.send_viewport_cmd(egui::ViewportCommand::Close);
-                }
-                Err(error) => {
-                    self.window.error = Some(format!("Cannot save the settings: {error}"));
-                }
-            }
-        }
-    }
-
-    impl eframe::App for App<'_> {
-        fn raw_input_hook(&mut self, ctx: &egui::Context, raw: &mut egui::RawInput) {
-            let navs = self.pad.update(xinput::buttons());
-            pad::inject(ctx, raw, &navs);
-            self.pending.extend(navs);
-        }
-
-        fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
-            let ctx = ui.ctx().clone();
-            self.fit.first_frame(&ctx);
-            // Taken, so a second egui pass in one frame can't play twice.
-            for nav in std::mem::take(&mut self.pending) {
-                match nav {
-                    Nav::Play => self.window.press_play(),
-                    Nav::NextTab => self.window.tab = self.window.tab.step(1),
-                    Nav::PreviousTab => self.window.tab = self.window.tab.step(-1),
-                    _ => {}
-                }
-            }
-            if ctx.input(|input| input.key_pressed(egui::Key::Enter))
-                && !ctx.egui_wants_keyboard_input()
+    let options = fit.native_options(crate::WINDOW_TITLE);
+    let text = saved.map_or_else(|| config::first_run_text(resolved_screen), str::to_owned);
+    let mut outcome = Outcome::Closed;
+    eframe::run_native(
+        crate::WINDOW_TITLE,
+        options,
+        Box::new(|cc| {
+            theme::install_with(&cc.egui_ctx, &PALETTE, &METRICS);
+            let mut window = Window::new(&text, resolved_screen);
+            window.linux = linux;
+            #[cfg(windows)]
             {
-                self.window.press_play();
+                window.pick = || {
+                    rea_launcher_win32::dialog::pick_folder("Choose the folder with HIOCTANE.EXE")
+                };
             }
-            draw(ui, &mut self.window);
-            if std::mem::take(&mut self.window.play) {
-                self.save_and_close(&ctx);
+            window.hero = HERO_JPEG.and_then(|jpeg| widgets::load_jpeg(&cc.egui_ctx, "hero", jpeg));
+            Ok(Box::new(App {
+                window,
+                fit,
+                path: path.to_path_buf(),
+                text: text.clone(),
+                pad: PadNav::default(),
+                #[cfg(not(windows))]
+                joysticks: rea_launcher_ui::pad::joystick::Joysticks::new(),
+                pending: Vec::new(),
+                outcome: &mut outcome,
+            }))
+        }),
+    )
+    .map_err(|error| error.to_string())?;
+    Ok(outcome)
+}
+
+impl App<'_> {
+    fn save_and_close(&mut self, ctx: &egui::Context) {
+        let text = self.window.form.save(&self.text);
+        match fsx::write_atomic(&self.path, text) {
+            Ok(()) => {
+                *self.outcome = Outcome::Play;
+                ctx.send_viewport_cmd(egui::ViewportCommand::Close);
             }
-            ctx.request_repaint_after(Duration::from_millis(50));
+            Err(error) => {
+                self.window.error = Some(format!("Cannot save the settings: {error}"));
+            }
         }
+    }
+}
+
+impl eframe::App for App<'_> {
+    fn raw_input_hook(&mut self, ctx: &egui::Context, raw: &mut egui::RawInput) {
+        #[cfg(windows)]
+        let buttons = rea_launcher_win32::xinput::buttons();
+        #[cfg(not(windows))]
+        let buttons = self.joysticks.buttons();
+        let navs = self.pad.update(buttons);
+        pad::inject(ctx, raw, &navs);
+        self.pending.extend(navs);
+    }
+
+    fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
+        let ctx = ui.ctx().clone();
+        self.fit.first_frame(&ctx);
+        for nav in std::mem::take(&mut self.pending) {
+            match nav {
+                Nav::Play => self.window.press_play(),
+                Nav::NextTab => self.window.tab = self.window.tab.step(1),
+                Nav::PreviousTab => self.window.tab = self.window.tab.step(-1),
+                _ => {}
+            }
+        }
+        if ctx.input(|input| input.key_pressed(egui::Key::Enter))
+            && !ctx.egui_wants_keyboard_input()
+        {
+            self.window.press_play();
+        }
+        draw(ui, &mut self.window);
+        if std::mem::take(&mut self.window.play) {
+            self.save_and_close(&ctx);
+        }
+        ctx.request_repaint_after(Duration::from_millis(50));
     }
 }
 
@@ -464,15 +460,24 @@ mod tests {
     }
 
     #[test]
-    fn the_vsync_switch_saves_what_its_flag_sets() {
-        let mut ui = open("vsync = on\n");
+    fn the_vsync_and_aspect_switches_save_what_their_flags_set() {
+        let mut ui = open("vsync = on\naspect = on\n");
         ui.get_by_role_and_label(Role::Tab, "Picture").click();
+        ui.run();
+        ui.get_by_role_and_label(Role::Switch, "Keep 4:3 aspect")
+            .click();
+        ui.run();
+        let vsync = ui.get_by_role_and_label(Role::Switch, "VSync");
+        vsync.scroll_to_me();
         ui.run();
         ui.get_by_role_and_label(Role::Switch, "VSync").click();
         ui.run();
         let saved = ui.state().form.settings();
         assert_eq!(saved.vsync, Some(false));
-        assert_eq!(saved.vsync, flags(&["--vsync", "off"]).vsync);
+        assert_eq!(saved.aspect, Some(false));
+        let flag = flags(&["--vsync", "off", "--aspect", "off"]);
+        assert_eq!(saved.vsync, flag.vsync);
+        assert_eq!(saved.aspect, flag.aspect);
     }
 
     #[test]

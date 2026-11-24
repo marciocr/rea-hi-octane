@@ -1,0 +1,53 @@
+# The folder with your installed game or its .iso image. It is only read,
+# never changed.
+# Values: a folder or file.
+#game =
+
+# Sets the picture, speed and audio options at once: as the game shipped,
+# recommended for your screen, or for the Steam Deck. Options set after it
+# win.
+# Values: original, recommended or steam_deck.
+look = steam_deck
+
+# The game's window or display size, or original for the size it shipped
+# with.
+# Values: WIDTHxHEIGHT or original.
+resolution = 1280x800
+
+# How DOSBox Staging scales the 4:3 picture: crisp pixels, a CRT mask, or
+# unfiltered.
+# Values: sharp, crt or none.
+shader = sharp
+
+# Keeps the original 4:3 proportions with side bars instead of stretching to
+# widescreen.
+# Values: on or off.
+aspect = on
+
+# Fixed DOSBox CPU cycles so Hi-Octane's physics and frame pacing stay
+# stable.
+# Values: fixed_30k, fixed_50k or fixed_15k.
+cycles = fixed_30k
+
+# Music driver written to MDI.INI: General MIDI via FluidSynth, OPL3 FM, or
+# off.
+# Values: midi, opl3 or off.
+music = midi
+
+# Waits for the screen's refresh: no tearing, slightly more input delay.
+# Values: on or off.
+vsync = on
+
+# Enables DOS joystick emulation in DOSBox Staging for modern gamepads.
+# Values: on or off.
+controller = on
+
+# Where the launcher keeps its private copy of C:\HIOCTANE.CD and
+# dosbox-staging.conf.
+# Values: a folder or file.
+#runtime =
+
+# Path to the dosbox-staging executable. Default: bundled or dosbox-staging
+# on PATH.
+# Values: a folder or file.
+#dosbox =

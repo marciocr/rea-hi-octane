@@ -5,6 +5,7 @@ use std::path::{Path, PathBuf};
 
 use rea_launcher::cfg::ArgError;
 use rea_launcher::paths;
+use rea_launcher_win32::instance::{ACTION_FLAGS, is_action};
 use rea_launcher_win32::report::{Audience, Run};
 
 use crate::config::{self, Settings};
@@ -12,7 +13,7 @@ use crate::edition::{self, Found};
 
 /// Exit codes. The Linux helper reads the `--settings` ones.
 pub const OK: i32 = 0;
-/// Refused: an unknown edition, no game folder, a failed `--check`.
+/// Refused: an unknown edition, no game folder/ISO, a failed `--check`.
 pub const REFUSED: i32 = 1;
 /// A bad command line (the family code, `report::BAD_COMMAND_LINE`).
 pub const USAGE_ERROR: i32 = rea_launcher_win32::report::BAD_COMMAND_LINE;
@@ -28,7 +29,7 @@ pub enum Mode {
     /// The settings window; then the game, unless `settings_only`
     /// (`--settings`).
     Window { settings_only: bool },
-    /// `--check`: identify the game folder and report, never launch.
+    /// `--check`: identify the game folder or ISO and report, never launch.
     Check,
     /// `--no-window`, or any option flag: play with the saved settings and
     /// the flags on top.
@@ -41,11 +42,12 @@ pub struct Invocation {
     pub mode: Mode,
     /// Started by the Linux helper (`--linux`).
     pub linux: bool,
-    /// `--no-window` was given (a script on native Windows; the helper's
-    /// game run under Wine).
+    /// `--no-window` was given (a script, or the helper's game run).
     pub no_window: bool,
     /// The settings the flags set, to go on top of `launcher.cfg`.
     pub flags: Settings,
+    /// Raw arguments for `is_action`.
+    raw: Vec<String>,
 }
 
 impl Invocation {
@@ -68,10 +70,7 @@ impl Invocation {
         }
     }
 
-    /// Who may see this run's messages (`wine`: running under Wine). The
-    /// SDK decides it; never write `!no_window` or `!linux` here: the
-    /// Linux helper starts the game with `--no-window --linux` for a player
-    /// who is watching (STANDARDS "Messages reach the player").
+    /// Who may see this run's messages (`wine`: running under Wine).
     pub fn audience(&self, wine: bool) -> Audience {
         Audience::of(self.run(), wine)
     }
@@ -79,7 +78,7 @@ impl Invocation {
     /// Whether the run does work without the window (`--check`): a second
     /// start then never brings the open window forward and exits non-zero.
     pub fn is_action(&self) -> bool {
-        self.mode == Mode::Check
+        is_action(&self.raw, ACTION_FLAGS) || self.mode == Mode::Check
     }
 }
 
@@ -95,11 +94,12 @@ pub fn parse(args: impl IntoIterator<Item = String>) -> Result<Invocation, Strin
                 linux: args.iter().any(|arg| arg == "--linux"),
                 no_window: args.iter().any(|arg| arg == "--no-window"),
                 flags: Settings::default(),
+                raw: args,
             });
         }
         Err(error) => {
             return Err(format!(
-                "{error}\n\nRun HioctaneLauncher.exe --help for the options."
+                "{error}\n\nRun HioctaneLauncher --help for the options."
             ));
         }
     };
@@ -126,29 +126,30 @@ pub fn parse(args: impl IntoIterator<Item = String>) -> Result<Invocation, Strin
         linux: has("--linux"),
         no_window: has("--no-window"),
         flags,
+        raw: args,
     })
 }
 
-/// The game folder from the settings, made absolute against `cwd`.
+/// The game folder or `.iso` path from the settings, made absolute against `cwd`.
 pub fn game_folder(settings: &Settings, cwd: &Path) -> Result<PathBuf, String> {
     let game = settings.game.as_deref().ok_or_else(|| {
         format!(
-            "No game folder yet. Choose it in the settings window, or run:\n\n\
-             HioctaneLauncher.exe --game <the folder with {}>",
+            "No game folder or .iso yet. Choose it in the settings window, or run:\n\n\
+             HioctaneLauncher --game <the folder or .iso with {}>",
             edition::GAME_EXE
         )
     })?;
     paths::resolve(game, cwd)
 }
 
-/// `--check`: the game folder and its edition, or why it cannot be played.
+/// `--check`: the game folder or `.iso` and its edition, or why it cannot be played.
 pub fn check(settings: &Settings, cwd: &Path) -> Result<(PathBuf, Found), String> {
     let game = game_folder(settings, cwd)?;
     let found = edition::find(&game)?;
     Ok((game, found))
 }
 
-/// The `--check` report for a playable folder.
+/// The `--check` report for a playable folder or `.iso`.
 pub fn check_report(game: &Path, found: &Found) -> String {
     format!(
         "Ready to play: {} ({}) in {}",

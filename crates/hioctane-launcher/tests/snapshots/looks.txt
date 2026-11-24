@@ -1,12 +1,12 @@
-unknown original: resolution original, vsync on
-unknown recommended: resolution 1920x1080, vsync on
-unknown steam_deck: resolution 1280x800, vsync on
-1920x1080 original: resolution original, vsync on
-1920x1080 recommended: resolution 1920x1080, vsync on
-1920x1080 steam_deck: resolution 1280x800, vsync on
-2560x1440 original: resolution original, vsync on
-2560x1440 recommended: resolution 2560x1440, vsync on
-2560x1440 steam_deck: resolution 1280x800, vsync on
-1280x800 original: resolution original, vsync on
-1280x800 recommended: resolution 1280x800, vsync on
-1280x800 steam_deck: resolution 1280x800, vsync on
+unknown original: resolution original, shader none, aspect on, cycles fixed_15k, music opl3, vsync off, controller on
+unknown recommended: resolution 1920x1080, shader crt, aspect on, cycles fixed_30k, music midi, vsync on, controller on
+unknown steam_deck: resolution 1280x800, shader sharp, aspect on, cycles fixed_30k, music midi, vsync on, controller on
+1920x1080 original: resolution original, shader none, aspect on, cycles fixed_15k, music opl3, vsync off, controller on
+1920x1080 recommended: resolution 1920x1080, shader crt, aspect on, cycles fixed_30k, music midi, vsync on, controller on
+1920x1080 steam_deck: resolution 1280x800, shader sharp, aspect on, cycles fixed_30k, music midi, vsync on, controller on
+2560x1440 original: resolution original, shader none, aspect on, cycles fixed_15k, music opl3, vsync off, controller on
+2560x1440 recommended: resolution 2560x1440, shader crt, aspect on, cycles fixed_30k, music midi, vsync on, controller on
+2560x1440 steam_deck: resolution 1280x800, shader sharp, aspect on, cycles fixed_30k, music midi, vsync on, controller on
+1280x800 original: resolution original, shader none, aspect on, cycles fixed_15k, music opl3, vsync off, controller on
+1280x800 recommended: resolution 1280x800, shader crt, aspect on, cycles fixed_30k, music midi, vsync on, controller on
+1280x800 steam_deck: resolution 1280x800, shader sharp, aspect on, cycles fixed_30k, music midi, vsync on, controller on

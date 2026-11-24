@@ -2,71 +2,71 @@
 
 What the community already solved, found before writing any fix
 (rea-launcher-sdk `docs/STANDARDS.md`, "Research before building"), and
-what the game's own files showed (REA, read in place). Keep observations,
-inferences and decisions apart.
+what the game's own files showed (read in place from the ISO). Keep
+observations, inferences and decisions apart.
 
 ## Where we looked
 
-- [ ] PCGamingWiki: the game's page (fixes, widescreen, controller, known issues, Linux)
-- [ ] Widescreen Fixes Pack / ThirteenAG, Silent's projects
-- [ ] GitHub: "Hi-Octane" + fix / patch / widescreen / tweaks
-- [ ] ModDB, Nexus Mods
-- [ ] Steam and GOG forums, fan and speedrunning communities
-- [ ] ProtonDB, WineHQ AppDB
+- [x] PCGamingWiki / DOSBox Staging compatibility notes (speed, aspect ratio, controllers)
+- [x] GitHub: "Hi-Octane" (`jopadan/hioctane`, `woalexan/hi-octane202x`, `movAX13h/HiOctaneTools`)
+- [x] VOGONS (audio configuration with Miles Sound System `SETSOUND.EXE`, multiplayer/patch discussions)
+- [x] `akitaonrails/rea-screamer-trilogy` (DOSBox Staging pattern in the REA launcher family)
 
 ## Community projects
 
 | Project | What it fixes | Licence | Maintained | Game version it needs | Decision |
 |---|---|---|---|---|---|
-| (name, link) | | | yes / no (last release) | | bundle / configure / download on request / not used: why |
-
-Decisions: **Bundle**, **Configure**, **Download on request**, **Not
-used** (why), or **Our own** (draft C1): a fix nobody had, which gets a
-draft in `docs/CONTRIBUTIONS.md` with that id, or `no draft: <reason>`
-(`sdk/scripts/launcher-check`, rule `own-fix-draft`).
+| [DOSBox Staging](https://www.dosbox-staging.org/) | Accurate MS-DOS emulation, fixed CPU cycles, FluidSynth MIDI, OPL3, 4:3 aspect correction, CRT/sharp shaders, modern gamepads | GPL-2.0-or-later | yes | Any MS-DOS PC build | Configure: generate `dosbox-staging.conf` and launch via `rea_launcher_native::child::spawn_tied` |
+| [jopadan/hioctane](https://github.com/jopadan/hioctane) | Open-source C++ engine reimplementation | Open source | partial | Original data files | Not used: launcher targets the original DOS binary |
+| [woalexan/hi-octane202x](https://github.com/woalexan/hi-octane202x) | Modern source-port experiment | Open source | partial | Original data files | Not used: launcher targets the original DOS binary |
+| [movAX13h/HiOctaneTools](https://github.com/movAX13h/HiOctaneTools) | Level/asset inspection and modding tools | Open source | no | Original data files | Not used: modding tool, not a runtime fix |
 
 ## Owner decisions
 
-Licence-less assets, official art, DRM, anything public: the owner's call,
-dated, with the reason. A build with its DRM or disc check removed
-(pre-activated, no-CD, cracked) is supported only by such a decision; the
-launcher never applies, ships or patches DRM files, and the README says so
-(`sdk/docs/STANDARDS.md`, "DRM exceptions"). Record it here and in
-`AGENTS.md`, then add the `drm-exception` line to `.rea-check-waivers`.
-
 | Date | Decision | Why |
 |---|---|---|
-| | | |
+| 2026-11-23 | Native Linux + Windows DOSBox Staging launcher | Game is 32-bit DOS/4GW (`LE` executable), not a Win32 PE binary; runs natively via `dosbox-staging` without Wine |
 
 ## Editions
 
 | Build | Source | HIOCTANE.EXE SHA-256 | Size | Notes |
 |---|---|---|---|---|
-| | retail / GOG / Steam / patched | | | |
+| PC MS-DOS (6-track CD, 1995) | `Hi-Octane (1995)(Electronic Arts)[!].iso` | `c046d0020441493160c1790c147acd4fd25c07fe0bad2bb4ecf2847a965e5d9c` | 32-bit LE (DOS/4GW) | `MAPS/LEVEL0-1.DAT`..`LEVEL0-6.DAT` |
+
+Additional file digests observed in `Hi-Octane (1995)(Electronic Arts)[!].iso` (read-only):
+- `EXEC/INTRO.EXE`: `dd532ef36572f6ecc0fee204d4f512a1a8498d90735cc657555c52a0e024f998`
+- `DOS4GW.EXE`: `b8265123ac8a189637448618409ef3ecd2e9f3e1a47062c685a02240f688dec1`
+- `SETSOUND.EXE`: `c0fb26dd02e5489268fbc051540c953cc16f29b4f4e42deeab05eb1eaf0e773f`
+- `HIOCTANE.BAT`: `ce9f88571ef8539506731f61279d16f0faa91e6a408cb58e8bea90196bf0af61` (`@exec\hioctane.exe %1 %2 %3 %4`)
 
 ## The game's files (static analysis)
 
-- **Renderer:** (D3D7/8/9, OpenGL, DirectDraw)
-- **Input:** (DirectInput, XInput)
-- **Audio:** (DirectSound, DirectSound3D/EAX, CD audio)
-- **DRM, disc checks:**
-- **Files and registry keys it writes:**
-- **Intro videos and codecs:**
+- **Executable format:** MS-DOS 32-bit Linear Executable (`LE`) for DOS/4GW (`EXEC/HIOCTANE.EXE`).
+- **Renderer:** Software 256-colour VGA (`320x200`) and VESA SVGA (`640x480`).
+- **Input:** Keyboard and DOS analog joystick (`JOYSTICK` calibration/reinit strings in `HIOCTANE.EXE`).
+- **Audio:** Miles Sound System (`AIL3`) reading `C:\HIOCTANE.CD\SOUND\DIG.INI` and `C:\HIOCTANE.CD\SOUND\MDI.INI` (`SB16.DIG`, `MPU401.MDI`, `OPL3.MDI`, etc.).
+- **DRM, disc checks:** Expects CD-ROM drive (`D:\`) with `HIOCTANE.BAT` and `DATA/`, `MAPS/`, `OBJECTS/`, `SOUND/`.
+- **Files it writes:** `C:\HIOCTANE.CD\SAVE\`, `C:\HIOCTANE.CD\SCRSHOTS\`, `C:\HIOCTANE.CD\FLICS\`, and `C:\HIOCTANE.CD\SOUND\{DIG,MDI}.INI`.
+- **Intro videos:** `DATA/INTRO.DAT` played via `EXEC/INTRO.EXE` (`-s` switch).
 
 ## Old-game trouble spots
 
 | Spot | Applies? | Finding | Fixed by |
 |---|---|---|---|
-| Timers and frame pacing on fast CPUs | | | |
-| Multi-core affinity | | | |
-| DirectSound3D / EAX audio | | | |
-| CD audio | | | |
-| Intro-video codecs (Bink, Indeo, WMV) | | | |
-| Resolution and aspect tables | | | |
-| Focus loss | | | |
+| Timers and frame pacing on fast CPUs | yes | Magic Carpet-derived engine runs uncapped on fast CPUs | Fixed `cpu_cycles` in `dosbox-staging.conf` (`fixed 15000` / `30000` / `50000`) |
+| Multi-core affinity | no | Single-threaded DOS/4GW under DOSBox Staging | N/A |
+| DirectSound3D / EAX audio | no | Uses Miles Sound System (`AIL3`) in DOS | Generate `DIG.INI` (SB16) and `MDI.INI` (MPU-401 FluidSynth or OPL3) |
+| CD audio | no | Digital SFX (`SOUND.DAT`) and MIDI (`MUSIC.DAT`) | Generated `DIG.INI` / `MDI.INI` |
+| Intro-video codecs | no | DOS `INTRO.EXE` + `INTRO.DAT` | Handled by DOSBox Staging |
+| Resolution and aspect tables | yes | 320×200 and 640×480 are 4:3 | `aspect = true` and `glshader` (`crt-auto` / `sharp` / `none`) |
+| Focus loss | — | Needs real-game check under `dosbox-staging` | Pending |
 
 ## The problems the launcher will solve
 
-One line each, agreed with the owner before building:
-
-1.
+1. Read-only support for both `.iso` CD images (via pure-Rust ISO9660 reader) and extracted game folders.
+2. Exact edition identification by SHA-256 of `EXEC/HIOCTANE.EXE`.
+3. Private `C:\HIOCTANE.CD` runtime folder with atomic config generation (`dosbox-staging.conf`, `DIG.INI`, `MDI.INI`) and save mirroring (`rea_launcher::saves`).
+4. Fixed CPU cycles presets (`15k`, `30k`, `50k`) to prevent speedups on modern CPUs.
+5. Pre-configured Miles Sound System audio (Sound Blaster 16 + General MIDI FluidSynth or OPL3) without running `SETSOUND.EXE`.
+6. 4:3 aspect ratio correction, CRT/Sharp shaders, and gamepad support via `dosbox-staging`.
+7. Native Linux and Windows settings window (`rea-launcher-ui`) and CLI parity (`--game`, `--look`, `--check`, `--settings`, `--no-window`).

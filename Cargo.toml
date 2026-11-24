@@ -20,7 +20,7 @@ rea-launcher-build = { git = "https://github.com/akitaonrails/rea-launcher-sdk",
 # A native launcher (an emulator it bundles, a native port) adds the FFI
 # crate: a child tied to the launcher, and with `features = ["sdl"]` wheels,
 # pads and force feedback (docs/playbooks/wheels-and-ffb.md).
-# rea-launcher-native = { git = "https://github.com/akitaonrails/rea-launcher-sdk", tag = "v0.12.7" }
+rea-launcher-native = { git = "https://github.com/akitaonrails/rea-launcher-sdk", tag = "v0.12.7" }
 
 [profile.release]
 panic = "abort"

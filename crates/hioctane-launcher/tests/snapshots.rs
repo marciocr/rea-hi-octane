@@ -5,22 +5,21 @@
 //!
 //! `REA_UPDATE_SNAPSHOTS=1 cargo test --test snapshots` rewrites them; the
 //! SDK helper stores this crate's version as `<version>`, so a release bump
-//! never breaks them. Add a snapshot for every file, registry value,
-//! environment variable and argument list a look writes as the launcher
-//! grows (the plan of each look).
+//! never breaks them.
 
-use hioctane_launcher::config::{self, Look};
+use std::path::{Path, PathBuf};
 
-/// The names the scaffold filled in, masked: the snapshots stay the same
-/// whatever the game is called.
+use hioctane_launcher::config::{self, Cycles, Look, Music, Settings, Shader};
+use hioctane_launcher::edition::SourceKind;
+use hioctane_launcher::plan;
+
 fn masked(text: &str) -> String {
     text.replace("HioctaneLauncher.exe", "<launcher>")
+        .replace("HioctaneLauncher", "<launcher>")
         .replace("linux/hioctane-play", "linux/<id>-play")
         .replace("Hi-Octane", "<game>")
 }
 
-/// `launcher.cfg` text without its heading (the comment block before the
-/// first option, which names the game).
 fn body(text: &str) -> &str {
     text.split_once("\n\n").map_or(text, |(_, rest)| rest)
 }
@@ -41,7 +40,12 @@ fn the_first_run_saves_the_recommended_look() {
     rea_launcher::snapshot!("first-run-2560x1440.cfg.txt", body(&text));
 }
 
-/// What each look sets, on the screens players have.
+#[test]
+fn the_first_run_on_steam_deck() {
+    let text = config::first_run_text(Some((800, 1280)));
+    rea_launcher::snapshot!("first-run-1280x800.cfg.txt", body(&text));
+}
+
 #[test]
 fn every_look_on_every_screen() {
     let mut out = String::new();
@@ -58,4 +62,51 @@ fn every_look_on_every_screen() {
         }
     }
     rea_launcher::snapshot!("looks.txt", out);
+}
+
+#[test]
+fn plan_for_each_look_and_custom_options() {
+    let mut out = String::new();
+    let iso = SourceKind::Iso(PathBuf::from("/games/Hi-Octane.iso"));
+    let rt = Path::new("/runtime/hioctane");
+
+    for look in Look::ALL {
+        let settings = Settings {
+            look: Some(look),
+            ..Settings::default()
+        };
+        let p = plan::plan(&settings, Some((1920, 1080)), &iso, rt);
+        out.push_str(&format!("=== look: {} ===\n", look.key()));
+        out.push_str(&format!("args: {}\n", p.args.join(" ")));
+        out.push_str("-- dosbox-staging.conf --\n");
+        out.push_str(&p.dosbox_conf);
+        out.push_str("-- DIG.INI --\n");
+        out.push_str(&p.dig_ini.replace("\r\n", "<CRLF>\n"));
+        out.push_str("-- MDI.INI --\n");
+        out.push_str(&p.mdi_ini.replace("\r\n", "<CRLF>\n"));
+    }
+
+    let custom = Settings {
+        shader: Some(Shader::Sharp),
+        aspect: Some(false),
+        cycles: Some(Cycles::Fixed50k),
+        music: Some(Music::Off),
+        vsync: Some(false),
+        controller: Some(false),
+        ..Settings::default()
+    };
+    let p = plan::plan(
+        &custom,
+        None,
+        &SourceKind::Folder(PathBuf::from("/games/Hi-Octane")),
+        rt,
+    );
+    out.push_str("=== custom ===\n");
+    out.push_str(&format!("args: {}\n", p.args.join(" ")));
+    out.push_str("-- dosbox-staging.conf --\n");
+    out.push_str(&p.dosbox_conf);
+    out.push_str("-- MDI.INI --\n");
+    out.push_str(&p.mdi_ini.replace("\r\n", "<CRLF>\n"));
+
+    rea_launcher::snapshot!("plans.txt", out);
 }

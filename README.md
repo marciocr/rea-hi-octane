@@ -1,70 +1,39 @@
-<!--
-  README for agents: this file follows sdk/docs/playbooks/readme.md (the
-  canonical outline, tone and rules). Keep its headings and their order.
-  Fill every TODO as the launcher grows, delete each TODO comment once its
-  section is done, and delete an optional section only when it doesn't
-  apply. The top half (down to Uninstall) is for players: plain words, no
-  offsets, hashes, function names or env vars. Never write a release or SDK
-  version in prose or links: downloads go through releases/latest and file
-  names use <version>.
-  When the content is complete, run the player-facing text (this file and
-  linux/README.md) through the `humanizer` skill: wording only, facts,
-  commands, paths, option names and links unchanged. Then delete this
-  comment.
--->
-
 # Hi-Octane Launcher
 
-Play **your own copy** of Hi-Octane on Windows 10/11, the Steam Deck and
-Linux (Proton, Wine or the AppImage). Point the launcher at your installed
-game and press **Play**: everything the game needs is bundled and set up
-for you, with no mods, patchers or settings to fix by hand. Your game
-folder is only read, never changed: the launcher plays from its own
-private copy.
+Play **your own copy** of Hi-Octane (1995) on Windows 10/11, the Steam Deck
+and Linux via DOSBox Staging. Point the launcher at your `.iso` image or
+extracted game folder and press **Play**: audio, CPU speed, 4:3 aspect ratio
+and saves are configured for you without modifying your original copy.
 
 This project contains no game files: you need your own copy of the game.
 
-> **Work in progress.** This launcher was just started; the sections below
-> are filled in as each fix is verified in the real game
+> **Work in progress.** Build, CLI, ISO9660 detection, golden snapshots and
+> headless UI tests are verified on Linux; live `dosbox-staging` gameplay
+> and Windows cross-builds are pending
 > ([docs/RUNTIME_NOTES.md](docs/RUNTIME_NOTES.md)). Reports are welcome at
 > <https://github.com/akitaonrails/rea-hi-octane/issues>.
-<!-- TODO: when it plays, say where it was played end to end and what is
-not tested yet (native Windows, Steam Deck, Proton without the helper).
-No version number. Remove the note once every platform is verified. -->
-
-<!-- Showcase video: the owner records it and hosts it outside the
-repository, with its poster image. Uncomment and fill:
-[![TODO: what the video shows](https://TODO/showcase-poster.jpg)](https://TODO/showcase.mp4)
-
-*TODO: what is shown, on which platform. Click to watch (m:ss, with sound).*
--->
 
 ## Problems this launcher solves
 
-<!-- TODO: one row per problem, verified in the real game, from "won't
-start" to "nice to have" (5–12 rows). Credit the community project in the
-row that uses it. Not yet fixed → Known limitations, never here. -->
-
 | Problem | What the launcher does |
 | --- | --- |
-| Patching the game folder risks the copy you own. | Your folder is only read; the launcher works on its own private copy. |
+| Patching or writing into the game folder risks the copy you own. | Your `.iso` or game folder is only read; DOSBox Staging writes only to a private `C:\HIOCTANE.CD` folder. |
+| Hi-Octane runs far too fast on modern CPUs. | Sets fixed CPU cycles (`15000`, `30000`, or `50000`) in `dosbox-staging.conf`. |
+| Manual `SETSOUND.EXE` setup is required for sound and music. | Generates Miles Sound System `DIG.INI` (Sound Blaster 16) and `MDI.INI` (General MIDI FluidSynth or OPL3) automatically. |
+| 4:3 DOS resolutions stretch on widescreen displays. | Enables `aspect = true` and offers `crt-auto` or `sharp` shaders in DOSBox Staging. |
+| Save files live inside the emulator's `C:` drive. | Mirrors `C:\HIOCTANE.CD\SAVE\` to a dedicated saves folder outside the runtime. |
 
 ## Screenshots
 
-<!-- TODO: the window's tabs, JPEG under ~1 MB each in docs/images/
-(launcher-<tab>.jpg, about 1600 px wide), current, with alt text; then an
-optional gameplay or before/after image. List them in THIRD_PARTY.md.
-| Play | Picture | Controls |
-| --- | --- | --- |
-| ![The Play tab: TODO](docs/images/launcher-play.jpg) | ![The Picture tab: TODO](docs/images/launcher-picture.jpg) | ![The Controls tab: TODO](docs/images/launcher-controls.jpg) |
--->
+Screenshots of the settings window will be added once captured in a live
+desktop session (`docs/RUNTIME_NOTES.md`).
 
 ## What you need
 
-Your installed PC copy of **Hi-Octane**: the folder with `HIOCTANE.EXE`.
-
-<!-- TODO: the editions and version supported, in words; what to do with
-an older copy (an official patch and where to get it). -->
+Your own PC MS-DOS copy of **Hi-Octane**: either the `.iso` disc image or
+an extracted folder containing `EXEC/HIOCTANE.EXE`. Also have
+[DOSBox Staging](https://www.dosbox-staging.org/) installed (on `PATH`, or
+set via `--dosbox`).
 
 The launcher knows each supported `HIOCTANE.EXE` by its fingerprint
 (SHA-256). Another version is refused with its code and a link to the
@@ -82,20 +51,16 @@ Download from the
 ### Windows
 
 1. Unzip `HioctaneLauncher-<version>.zip` anywhere outside the game folder.
-   Keep its folders next to `HioctaneLauncher.exe`.
 2. Run `HioctaneLauncher.exe` and follow [First run](#first-run). The launcher
    isn't signed, so Windows may say "Windows protected your PC" the first
    time: choose *More info*, then *Run anyway*.
 
 ### Steam Deck
 
-1. In Desktop Mode, unzip the release, then in Steam choose *Games → Add a
-   Non-Steam Game to My Library…* and pick `HioctaneLauncher.exe`.
-2. In its *Properties → Compatibility*, force a Proton version.
-3. Back in Game Mode, start it: the window works with the controls and
+1. In Desktop Mode, unzip the release or use the Linux binary, then in Steam
+   choose *Games → Add a Non-Steam Game to My Library…*.
+2. In Game Mode, start it: the window works with the controls and
    recommends the **Steam Deck** look.
-
-<!-- TODO: say whether Game Mode has been verified. -->
 
 ### Linux: AppImage
 
@@ -104,19 +69,15 @@ chmod +x HioctaneLauncher-*-x86_64.AppImage
 ./HioctaneLauncher-*-x86_64.AppImage
 ```
 
-It brings its own Wine, so nothing else needs to be installed. It keeps
-its Wine prefix in `~/.local/share/hioctane-launcher/prefix` and uses
-[gamescope](https://github.com/ValveSoftware/gamescope) when it is
-installed.
-
 ### Linux: Steam (Proton)
 
-Unzip the release, add `HioctaneLauncher.exe` as a non-Steam game and force a
-Proton version in its compatibility settings, as on the Steam Deck.
+Add `HioctaneLauncher.exe` as a non-Steam game if running the Windows build
+under Proton, or add the native Linux binary directly.
 
 ### Linux: your own Wine
 
-Run `linux/hioctane-play` from the unzipped release:
+Run `linux/hioctane-play` from the unzipped release if using the Windows
+build under Wine:
 
 ```sh
 linux/hioctane-play            # the settings window, then the game
@@ -125,79 +86,58 @@ linux/hioctane-play stop       # end the game
 linux/hioctane-play status     # running or idle
 ```
 
-It needs Wine; gamescope is optional. Options, a distrobox and more:
-[linux/README.md](linux/README.md).
+Options and more: [linux/README.md](linux/README.md).
 
 ## First run
 
-1. In the window's **Play** tab, press **Browse…** and choose the folder
-   with `HIOCTANE.EXE`. Under Wine your Linux files are on drive `Z:`, for
-   example `Z:\home\you\Games\Hi-Octane`.
+1. In the window's **Play** tab, enter or pick the path to your Hi-Octane
+   folder or `.iso` image.
 2. Pick a look: **Recommended** suits most screens.
 3. Press **Play** (or Enter, or Start on a gamepad).
 
-The first start copies the game into the launcher's private folder; later
-starts copy only what changed. Your choices are remembered.
-
-<!-- TODO: the size of the first copy and how long it takes; any one-time
-button (a download): what it fetches, how big, from where, and that
-nothing downloads unless pressed. -->
-
 ## The settings window
 
-<!-- TODO: one short paragraph per tab, in player words. -->
+The **Play** tab lets you choose your game folder or `.iso` and pick one of
+three looks (**Original**, **Recommended**, **Steam Deck**). The
+**Picture** tab lets you adjust resolution, shader, 4:3 aspect ratio, CPU
+cycles, music driver, VSync and controller emulation individually.
 
 | Look | What it sets | When to pick it |
 | --- | --- | --- |
-| **Original** | The game as it shipped | To play it as in its day |
-| **Recommended** | TODO | Most screens (picked on the first run) |
-| **Steam Deck** | TODO (1280×800) | The Steam Deck (picked on a Deck) |
-| **Custom** | Any change in the other tabs | |
+| **Original** | Original size, unfiltered, 4:3 aspect, 15k cycles, OPL3 FM, VSync off, controller on | To play it as in its day |
+| **Recommended** | Screen size (or 1920×1080), CRT shader, 4:3 aspect, 30k cycles, General MIDI, VSync on, controller on | Most screens (picked on the first run) |
+| **Steam Deck** | 1280×800, Sharp shader, 4:3 aspect, 30k cycles, General MIDI, VSync on, controller on | The Steam Deck (picked on a Deck) |
+| **Custom** | Any change in the Picture tab | |
 
 The window works with a gamepad (d-pad moves, A changes the focused
 setting, LB/RB switch tabs, Start plays) and with the keyboard alone (Tab
-moves, arrows pick, Ctrl+Tab switches tabs, Enter plays). A control that
-can't be used right now is greyed out and says why.
-
-## Gamepad
-
-<!-- TODO (optional: delete when the launcher does nothing for pads): what
-the launcher does for pads, verified tips, and the layout:
-| On the pad | In menus | In a race |
-| --- | --- | --- |
--->
+moves, arrows pick, Ctrl+Tab switches tabs, Enter plays).
 
 ## Options
 
 Every option has the same name in the window, in `launcher.cfg` (with
-underscores) and on the command line (with hyphens); `HioctaneLauncher.exe
---help` lists them. The first run writes a commented `launcher.cfg`
-([Where things live](#where-things-live)).
-
-<!-- TODO: one row per option in the option table (config.rs OPTIONS), in
-window order; nothing missing, nothing extra. "In the window" is
-"Tab: Label" exactly as the window shows it. -->
+underscores) and on the command line (with hyphens); `HioctaneLauncher
+--help` lists them.
 
 | `launcher.cfg` / flag | In the window | Values | Unset | What it changes |
 | --- | --- | --- | --- | --- |
-| `game` / `--game` | Play: Game folder | a folder | asked on the first run | The folder with `HIOCTANE.EXE`; only read. Remembered. |
-| `look` / `--look` | Play: Look | `original`, `recommended`, `steam_deck` | the recommended look | Sets the picture options at once; options set after it win. |
-| `resolution` / `--resolution` | Picture: Resolution | `WIDTHxHEIGHT`, `original` | the game's | The game's screen size. |
-| `vsync` / `--vsync` | Picture: VSync | `on`, `off` | the game's | Waits for the screen's refresh: no tearing. |
-| `runtime` / `--runtime` | — (file and flag only) | a folder | `runtime` beside `launcher.log` | Where the launcher keeps its private copy of the game. |
+| `game` / `--game` | Play: Game folder or ISO | a folder or `.iso` | asked on the first run | The folder or `.iso` with `HIOCTANE.EXE`; only read. Remembered. |
+| `look` / `--look` | Play: Look | `original`, `recommended`, `steam_deck` | the recommended look | Sets picture, speed and audio options at once; options set after it win. |
+| `resolution` / `--resolution` | Picture: Resolution | `WIDTHxHEIGHT`, `original` | default | DOSBox Staging window/display size. |
+| `shader` / `--shader` | Picture: Shader | `sharp`, `crt`, `none` | `crt` | Scaling shader in DOSBox Staging. |
+| `aspect` / `--aspect` | Picture: Keep 4:3 aspect | `on`, `off` | `on` | Keeps 4:3 proportions with side bars. |
+| `cycles` / `--cycles` | Picture: CPU speed | `fixed_30k`, `fixed_50k`, `fixed_15k` | `fixed_30k` | Fixed CPU cycles for stable physics and frame pacing. |
+| `music` / `--music` | Picture: Music | `midi`, `opl3`, `off` | `midi` | Music driver in `MDI.INI` and DOSBox MIDI device. |
+| `vsync` / `--vsync` | Picture: VSync | `on`, `off` | `on` | Waits for screen refresh. |
+| `controller` / `--controller` | Picture: Controller | `on`, `off` | `on` | Enables DOS joystick emulation in DOSBox Staging. |
+| `runtime` / `--runtime` | — (file and flag only) | a folder | `runtime` beside `launcher.log` | Where the launcher keeps `C:\HIOCTANE.CD` and `dosbox-staging.conf`. |
+| `dosbox` / `--dosbox` | — (file and flag only) | a path | `dosbox-staging` on `PATH` | Path to the `dosbox-staging` executable. |
 
-Unset means the game keeps its own value; a value you set and later unset
-goes back to the game's, unless you changed it in the game since.
-
-Any option on the command line skips the window and plays; options
-override `launcher.cfg` for that run only, and only `--game` is
-remembered. The launcher's own switches:
+The launcher's own switches:
 
 - `--no-window`: play with the saved settings, no window.
-- `--check`: check the game folder and the bundled files without playing;
-  the report goes to `launcher.log` (exit 0 ready, 1 not).
-- `--settings`: only the settings window (exit 0 Play pressed, 3 closed
-  without Play, 4 no window possible).
+- `--check`: check the game folder or `.iso` without playing (exit 0 ready, 1 not).
+- `--settings`: only the settings window (exit 0 Play pressed, 3 closed without Play, 4 no window possible).
 - `--linux`: started by `hioctane-play` or the AppImage.
 - `--help`: every option and its values.
 
@@ -205,124 +145,75 @@ A bad flag or value exits with 2 and a message naming what it takes.
 
 ## Where things live
 
-| What | Windows | Linux (AppImage, `hioctane-play`) |
+| What | Windows | Linux |
 | --- | --- | --- |
-| Settings (`launcher.cfg`) and log (`launcher.log`) | `%LOCALAPPDATA%\HioctaneLauncher\` | in the Wine prefix, `drive_c/users/<you>/AppData/Local/HioctaneLauncher/` |
-| The launcher's copy of the game | `%LOCALAPPDATA%\HioctaneLauncher\runtime` (the `runtime` option moves it) | the same folder inside the prefix |
-| Your saves | TODO | TODO |
-| Wine prefix | — | `~/.local/share/hioctane-launcher/prefix` |
-| `hioctane-play`'s logs and lock | — | `~/.config/hioctane-launcher` |
+| Settings (`launcher.cfg`) and log (`launcher.log`) | `%LOCALAPPDATA%\HioctaneLauncher\` | `~/.local/share/hioctane-launcher/` |
+| Private `C:\HIOCTANE.CD` runtime | `%LOCALAPPDATA%\HioctaneLauncher\runtime` | `~/.local/share/hioctane-launcher/runtime` |
+| Your saves | `%LOCALAPPDATA%\HioctaneLauncher\saves` | `~/.local/share/hioctane-launcher/saves` |
 
-A `launcher.cfg` next to `HioctaneLauncher.exe` is used instead (a portable
-install). Under Proton everything is inside Steam's prefix for the
-non-Steam game (`steamapps/compatdata/<id>/pfx`).
-
-<!-- TODO: where the game writes its saves (a saves folder the launcher
-mirrors, or only the runtime copy), and any registry key the launcher
-writes. -->
+A `launcher.cfg` next to `HioctaneLauncher` is used instead (a portable
+install).
 
 ## Troubleshooting
 
-- **"This HIOCTANE.EXE is not a version the launcher knows"**: your copy is
-  a version not supported yet. Open the
+- **"This HIOCTANE.EXE is not a build this launcher knows"**: open the
   [unknown version](https://github.com/akitaonrails/rea-hi-octane/issues/new?template=unknown-edition.yml)
-  form with the code the message shows and where your copy comes from.
-<!-- TODO: the 3–6 most likely real problems found in testing, each as a
-bold symptom and what to do. -->
-- **Anything else:** run `HioctaneLauncher.exe --check`, then open a
+  form with the SHA-256 code shown and where your copy comes from.
+- **"Cannot start dosbox-staging"**: install
+  [DOSBox Staging](https://www.dosbox-staging.org/) or pass `--dosbox /path/to/dosbox-staging`.
+- **Anything else:** run `HioctaneLauncher --check`, then open a
   [bug report](https://github.com/akitaonrails/rea-hi-octane/issues/new?template=bug-report.yml)
   with `launcher.log` attached (remove personal paths). Never attach game
   files.
 
 ## Known limitations
 
-<!-- TODO: what the launcher doesn't fix, what you lose when a fix can't be
-automated, and the platforms not verified yet. -->
-
-- Not yet verified on native Windows, the Steam Deck, or Proton without
-  `hioctane-play`; see [docs/RUNTIME_NOTES.md](docs/RUNTIME_NOTES.md).
+- Not yet verified in a live `dosbox-staging` session, on native Windows,
+  or on Steam Deck; see [docs/RUNTIME_NOTES.md](docs/RUNTIME_NOTES.md).
 
 ## Uninstall
 
-1. **Back up your saves first** (see [Where things live](#where-things-live)).
-   <!-- TODO: name the folder(s), and say if a step below deletes them. -->
-2. Delete the folder you unzipped the launcher into (or the AppImage).
-3. Windows: delete `%LOCALAPPDATA%\HioctaneLauncher` (settings, log and the
-   private copy of the game).
-4. Linux: copy your saves out of the prefix, then delete
-   `~/.local/share/hioctane-launcher` and `~/.config/hioctane-launcher`. With
-   Proton, removing the shortcut in Steam offers to delete its prefix,
-   saves included.
+1. **Back up your saves first** (`%LOCALAPPDATA%\HioctaneLauncher\saves` on
+   Windows or `~/.local/share/hioctane-launcher/saves` on Linux).
+2. Delete the launcher binary/folder (or AppImage).
+3. Delete `%LOCALAPPDATA%\HioctaneLauncher` (Windows) or
+   `~/.local/share/hioctane-launcher` (Linux).
 
-Your game folder was never changed, so there is nothing to undo there.
+Your original `.iso` or game folder was never changed.
 
 ## For developers
 
-Rust (edition 2024), MinGW-w64 with lld for the Windows target, Wine for
-the Windows-target tests and `cargo-deny`. The
-[`gaming` distrobox](https://github.com/akitaonrails/distrobox-gaming) has
-them all.
-
 ```sh
 cargo fmt --all --check
-cargo test --workspace --locked                 # host tests, the settings window headless
-cargo clippy --target i686-pc-windows-gnu --workspace --all-targets -- -D warnings
-cargo deny check
+cargo test --workspace --locked
+cargo clippy --workspace --all-targets -- -D warnings
 for t in linux/tests/*.sh packaging/tests/*.sh; do sh "$t"; done
-cargo build --release --locked --target i686-pc-windows-gnu
-sdk/scripts/wine-test --locked --workspace      # Windows-target tests under Wine, headless
-sh ../rea-launcher-sdk/scripts/sdk-sync --check .   # sdk/ matches the pinned SDK
-sdk/scripts/launcher-check                      # the rea launcher family's rules
+sdk/scripts/launcher-check
 ```
 
-- New SDK release: `sdk/scripts/sdk-bump vX.Y.Z` moves the Cargo tags,
-  `sdk/` and the workflow pins together and prints the migration notes.
-- Free the disk space builds take: `sdk/scripts/clean` (a dry run), then
-  `sdk/scripts/clean --yes`.
-- Real-game tests read your installed copy and never change it:
-  `HIOCTANE_GAME_DIR=<game folder> cargo test -- --ignored`.
-- Third-party components are fetched at package time from pinned URLs
-  with SHA-256 (`packaging/`); GitHub Actions (the SDK's reusable
-  workflows) runs the checks, builds the zip and the AppImage, and
-  publishes a release for each `v*` tag.
-
 Rules for contributors and coding agents: [AGENTS.md](AGENTS.md).
-Community fixes and decisions: [docs/RESEARCH.md](docs/RESEARCH.md); what
-was verified in the real game: [docs/RUNTIME_NOTES.md](docs/RUNTIME_NOTES.md).
-
-<!-- Optional: ## How it works — 4–6 plain steps of what happens on Play. -->
+Community research: [docs/RESEARCH.md](docs/RESEARCH.md); runtime checks:
+[docs/RUNTIME_NOTES.md](docs/RUNTIME_NOTES.md).
 
 ## Built on rea-launcher-sdk
 
-The private copy of the game, `launcher.cfg` and the option table, the
-settings window's widgets, the Linux helper's library (`rea-play.sh`),
+Shared launcher core, `launcher.cfg` option table, settings window widgets,
 packaging and CI come from
-[rea-launcher-sdk](https://github.com/akitaonrails/rea-launcher-sdk), shared by every rea launcher. It is pinned
-by tag in `Cargo.toml` and vendored in `sdk/` (the tag is in
-`sdk/VERSION`). This repository keeps what is specific to Hi-Octane.
+[rea-launcher-sdk](https://github.com/akitaonrails/rea-launcher-sdk), pinned
+by tag in `Cargo.toml` and vendored in `sdk/`.
 
 ## Contributing
 
-- **About Hi-Octane** (its versions, fixes, settings, `hioctane-play`'s game
-  settings, this README): issues and pull requests here.
-- **Shared code** (the private copy, the settings window's widgets, the
-  option table, `rea-play.sh`, packaging, CI workflows, anything under
-  `sdk/`): issues and pull requests at
-  [rea-launcher-sdk](https://github.com/akitaonrails/rea-launcher-sdk/issues).
-- **How to tell:** code under `sdk/` or from a `rea_launcher*` crate is
-  the SDK's; if the same problem would happen with another rea launcher,
-  it's the SDK's. Not sure? Open it here and it will be moved.
-- Never patch `sdk/` or copy SDK code here: fix the SDK and bump the tag.
-- Never attach game files (executables, saves, data) to an issue.
+- **About Hi-Octane** (versions, DOSBox settings, this README): issues and
+  pull requests here.
+- **Shared code** (`sdk/` or `rea_launcher*` crates): issues and pull
+  requests at [rea-launcher-sdk](https://github.com/akitaonrails/rea-launcher-sdk/issues).
+- Never attach game files (executables, ISOs, saves, data) to an issue.
 
 ## Credits
 
-<!-- TODO: one line per community project the launcher bundles,
-configures, downloads or reimplements (author, link, what it does here),
-the window's imagery (author, licence), Wine and Kron4ek's builds, the
-AppImage tools, and where the fixes were found (PCGamingWiki). Every
-THIRD_PARTY.md entry has a line here. -->
-
+- [DOSBox Staging](https://www.dosbox-staging.org/) (GPL-2.0-or-later) for
+  MS-DOS emulation, shaders, and FluidSynth MIDI.
 - The Barlow fonts by Jeremy Tribby (SIL Open Font License).
 - [rea-launcher-sdk](https://github.com/akitaonrails/rea-launcher-sdk).
 
@@ -330,9 +221,9 @@ Full list with licences: [THIRD_PARTY.md](THIRD_PARTY.md).
 
 ## Legal
 
-Hi-Octane belongs to its publisher. This project is not affiliated with or
-endorsed by them, contains no game files, and only runs a copy you own.
-<!-- TODO: name the copyright holder ("Hi-Octane is © …"). -->
+Hi-Octane is © 1995 Bullfrog Productions / Electronic Arts. This project is
+not affiliated with or endorsed by them, contains no game files, and only
+runs a copy you own.
 Our code is MIT OR Apache-2.0 ([LICENSE-MIT](LICENSE-MIT),
 [LICENSE-APACHE](LICENSE-APACHE)); bundled components keep their own
 licences ([THIRD_PARTY.md](THIRD_PARTY.md)).
