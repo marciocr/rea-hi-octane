@@ -34,8 +34,11 @@ pub const LOOKS: &[(&str, &str)] = &[
 
 /// DOSBox Staging shaders, as `(value, label)`.
 pub const SHADERS: &[(&str, &str)] = &[
-    ("sharp", "Sharp pixels"),
+    ("xbr3d", "xBR 3D (Smooth edges)"),
+    ("xbr3", "xBR Lv3 (Strong smooth)"),
     ("crt", "CRT monitor"),
+    ("crt_arcade", "Arcade CRT (Sharp)"),
+    ("sharp", "Sharp pixels"),
     ("none", "Unfiltered"),
 ];
 
@@ -43,6 +46,7 @@ pub const SHADERS: &[(&str, &str)] = &[
 pub const CYCLES: &[(&str, &str)] = &[
     ("fixed_30k", "30000 fixed (Balanced)"),
     ("fixed_50k", "50000 fixed (High-res SVGA)"),
+    ("fixed_80k", "80000 fixed (Smooth 640x480 SVGA)"),
     ("fixed_15k", "15000 fixed (Classic Pentium)"),
 ];
 
@@ -225,24 +229,33 @@ impl Look {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Shader {
-    Sharp,
+    Xbr3d,
+    Xbr3,
     Crt,
+    CrtArcade,
+    Sharp,
     None,
 }
 
 impl Shader {
     pub fn key(self) -> &'static str {
         match self {
-            Shader::Sharp => "sharp",
+            Shader::Xbr3d => "xbr3d",
+            Shader::Xbr3 => "xbr3",
             Shader::Crt => "crt",
+            Shader::CrtArcade => "crt_arcade",
+            Shader::Sharp => "sharp",
             Shader::None => "none",
         }
     }
 
     pub fn from_key(key: &str) -> Option<Shader> {
         match key {
-            "sharp" => Some(Shader::Sharp),
+            "xbr3d" => Some(Shader::Xbr3d),
+            "xbr3" => Some(Shader::Xbr3),
             "crt" => Some(Shader::Crt),
+            "crt_arcade" => Some(Shader::CrtArcade),
+            "sharp" => Some(Shader::Sharp),
             "none" => Some(Shader::None),
             _ => None,
         }
@@ -250,9 +263,12 @@ impl Shader {
 
     pub fn dosbox_glshader(self) -> &'static str {
         match self {
-            Shader::Sharp => "sharp",
+            Shader::Xbr3d => "scaler/xbr-lv2-3d",
+            Shader::Xbr3 => "scaler/xbr-lv3",
             Shader::Crt => "crt-auto",
-            Shader::None => "none",
+            Shader::CrtArcade => "crt-auto-arcade-sharp",
+            Shader::Sharp => "sharp",
+            Shader::None => "nearest",
         }
     }
 }
@@ -261,6 +277,7 @@ impl Shader {
 pub enum Cycles {
     Fixed30k,
     Fixed50k,
+    Fixed80k,
     Fixed15k,
 }
 
@@ -269,6 +286,7 @@ impl Cycles {
         match self {
             Cycles::Fixed30k => "fixed_30k",
             Cycles::Fixed50k => "fixed_50k",
+            Cycles::Fixed80k => "fixed_80k",
             Cycles::Fixed15k => "fixed_15k",
         }
     }
@@ -277,6 +295,7 @@ impl Cycles {
         match key {
             "fixed_30k" => Some(Cycles::Fixed30k),
             "fixed_50k" => Some(Cycles::Fixed50k),
+            "fixed_80k" => Some(Cycles::Fixed80k),
             "fixed_15k" => Some(Cycles::Fixed15k),
             _ => None,
         }
@@ -286,6 +305,7 @@ impl Cycles {
         match self {
             Cycles::Fixed30k => "30000",
             Cycles::Fixed50k => "50000",
+            Cycles::Fixed80k => "80000",
             Cycles::Fixed15k => "15000",
         }
     }

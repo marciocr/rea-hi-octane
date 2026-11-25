@@ -13,10 +13,10 @@ memsize = 16
 
 [render]
 aspect = true
-shader = none
+shader = nearest
 
 [cpu]
-core = auto
+core = dynamic
 cputype = pentium_mmx
 cpu_cycles = 15000
 cpu_cycles_protected = 15000
@@ -41,7 +41,7 @@ joysticktype = auto
 mount c "/runtime/hioctane/c_drive"
 imgmount d "/games/Hi-Octane.iso" -t iso
 d:
-hioctane.bat
+call hioctane.bat
 exit
 -- DIG.INI --
 DEVICE      Creative Labs Sound Blaster 16 or AWE32<CRLF>
@@ -75,7 +75,7 @@ aspect = true
 shader = crt-auto
 
 [cpu]
-core = auto
+core = dynamic
 cputype = pentium_mmx
 cpu_cycles = 30000
 cpu_cycles_protected = 30000
@@ -100,7 +100,7 @@ joysticktype = auto
 mount c "/runtime/hioctane/c_drive"
 imgmount d "/games/Hi-Octane.iso" -t iso
 d:
-hioctane.bat
+call hioctane.bat
 exit
 -- DIG.INI --
 DEVICE      Creative Labs Sound Blaster 16 or AWE32<CRLF>
@@ -134,7 +134,7 @@ aspect = true
 shader = sharp
 
 [cpu]
-core = auto
+core = dynamic
 cputype = pentium_mmx
 cpu_cycles = 30000
 cpu_cycles_protected = 30000
@@ -159,7 +159,7 @@ joysticktype = auto
 mount c "/runtime/hioctane/c_drive"
 imgmount d "/games/Hi-Octane.iso" -t iso
 d:
-hioctane.bat
+call hioctane.bat
 exit
 -- DIG.INI --
 DEVICE      Creative Labs Sound Blaster 16 or AWE32<CRLF>
@@ -193,7 +193,7 @@ aspect = false
 shader = sharp
 
 [cpu]
-core = auto
+core = dynamic
 cputype = pentium_mmx
 cpu_cycles = 50000
 cpu_cycles_protected = 50000
@@ -218,7 +218,7 @@ joysticktype = none
 mount c "/runtime/hioctane/c_drive"
 mount d "/games/Hi-Octane" -t cdrom
 d:
-hioctane.bat
+call hioctane.bat
 exit
 -- MDI.INI --
 DEVICE      None<CRLF>

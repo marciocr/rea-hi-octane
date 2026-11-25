@@ -253,7 +253,10 @@ fn look_note(look: Look, screen: Option<(u32, u32)>) -> String {
         None => "Current size".to_owned(),
     };
     let shader = match picture.shader {
+        Some(Shader::Xbr3d) => "xBR 3D",
+        Some(Shader::Xbr3) => "xBR Lv3",
         Some(Shader::Crt) => "CRT",
+        Some(Shader::CrtArcade) => "Arcade CRT",
         Some(Shader::Sharp) => "Sharp",
         Some(Shader::None) | None => "Unfiltered",
     };
@@ -261,6 +264,7 @@ fn look_note(look: Look, screen: Option<(u32, u32)>) -> String {
         Some(Cycles::Fixed15k) => "15k",
         Some(Cycles::Fixed30k) => "30k",
         Some(Cycles::Fixed50k) => "50k",
+        Some(Cycles::Fixed80k) => "80k",
         None => "auto",
     };
     let music = match picture.music {

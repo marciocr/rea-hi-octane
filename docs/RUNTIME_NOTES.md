@@ -61,4 +61,4 @@ Status: ✅ verified · ⚠️ partly (see notes) · ❌ fails · — not yet ch
 ## Log
 
 - **2026-11-23**: Verified `--check` against `Hi-Octane (1995)(Electronic Arts)[!].iso` (read-only), all 44 unit/CLI/edition/egui_kittest/snapshot tests on Linux (`x86_64-unknown-linux-gnu`), and `sdk/scripts/launcher-check`.
-- **2026-11-25**: Tested with `dosbox-staging 0.83.1`: found that `MPU401.MDI` (General MIDI) froze Hi-Octane on the title screen (also missing `default.sf2`), and `cpu_cycles = fixed 30000` was rejected as invalid in 0.83.1 (falling back to 3000 cycles). Switched `Recommended` and `SteamDeck` defaults to `OPL3.MDI` (`music = opl3`), updated `dosbox-staging.conf` to `cpu_cycles` + `cpu_cycles_protected`, `window_size`, `shader`, and `memsize = 16`.
+- **2026-11-25 (2)**: Updated `[autoexec]` to use `call hioctane.bat` so DOSBox Staging exits automatically when quitting Hi-Octane. Added `xbr3d` (`scaler/xbr-lv2-3d`), `xbr3` (`scaler/xbr-lv3`), `crt_arcade` (`crt-auto-arcade-sharp`), `fixed_80k` (`80000` cycles), and `core = dynamic` for smooth 640×480 SVGA gameplay.

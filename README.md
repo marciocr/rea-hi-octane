@@ -124,9 +124,9 @@ underscores) and on the command line (with hyphens); `HioctaneLauncher
 | `game` / `--game` | Play: Game folder or ISO | a folder or `.iso` | asked on the first run | The folder or `.iso` with `HIOCTANE.EXE`; only read. Remembered. |
 | `look` / `--look` | Play: Look | `original`, `recommended`, `steam_deck` | the recommended look | Sets picture, speed and audio options at once; options set after it win. |
 | `resolution` / `--resolution` | Picture: Resolution | `WIDTHxHEIGHT`, `original` | default | DOSBox Staging window/display size. |
-| `shader` / `--shader` | Picture: Shader | `sharp`, `crt`, `none` | `crt` | Scaling shader in DOSBox Staging. |
+| `shader` / `--shader` | Picture: Shader | `xbr3d`, `xbr3`, `crt`, `crt_arcade`, `sharp`, `none` | `crt` | Scaling shader in DOSBox Staging (`xbr3d` / `xbr3` smooth 3D/2D edges, `crt` / `crt_arcade` emulate CRT scanlines). |
 | `aspect` / `--aspect` | Picture: Keep 4:3 aspect | `on`, `off` | `on` | Keeps 4:3 proportions with side bars. |
-| `cycles` / `--cycles` | Picture: CPU speed | `fixed_30k`, `fixed_50k`, `fixed_15k` | `fixed_30k` | Fixed CPU cycles for stable physics and frame pacing. |
+| `cycles` / `--cycles` | Picture: CPU speed | `fixed_30k`, `fixed_50k`, `fixed_80k`, `fixed_15k` | `fixed_30k` | Fixed CPU cycles (`fixed_80k` + `core = dynamic` for smooth 640×480 SVGA mode). |
 | `music` / `--music` | Picture: Music | `midi`, `opl3`, `off` | `opl3` | Music driver in `MDI.INI` and DOSBox MIDI device (`opl3` avoids the 1995 `MPU401.MDI` title-screen freeze). |
 | `vsync` / `--vsync` | Picture: VSync | `on`, `off` | `on` | Waits for screen refresh. |
 | `controller` / `--controller` | Picture: Controller | `on`, `off` | `on` | Enables DOS joystick emulation in DOSBox Staging. |

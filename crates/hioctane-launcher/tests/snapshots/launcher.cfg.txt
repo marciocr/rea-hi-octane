@@ -16,7 +16,7 @@
 
 # How DOSBox Staging scales the 4:3 picture: crisp pixels, a CRT mask, or
 # unfiltered.
-# Values: sharp, crt or none.
+# Values: xbr3d, xbr3, crt, crt_arcade, sharp or none.
 #shader =
 
 # Keeps the original 4:3 proportions with side bars instead of stretching to
@@ -26,7 +26,7 @@
 
 # Fixed DOSBox CPU cycles so Hi-Octane's physics and frame pacing stay
 # stable.
-# Values: fixed_30k, fixed_50k or fixed_15k.
+# Values: fixed_30k, fixed_50k, fixed_80k or fixed_15k.
 #cycles =
 
 # Music driver written to MDI.INI: General MIDI via FluidSynth, OPL3 FM, or

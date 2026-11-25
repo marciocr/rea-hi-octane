@@ -96,7 +96,7 @@ fn render_dosbox_conf(pic: &Picture, source: &SourceKind, runtime_dir: &Path) ->
          shader = {glshader}\n\
          \n\
          [cpu]\n\
-         core = auto\n\
+         core = dynamic\n\
          cputype = pentium_mmx\n\
          cpu_cycles = {cycles}\n\
          cpu_cycles_protected = {cycles}\n\
@@ -121,7 +121,7 @@ fn render_dosbox_conf(pic: &Picture, source: &SourceKind, runtime_dir: &Path) ->
          mount c \"{}\"\n\
          {mount_d}\n\
          d:\n\
-         hioctane.bat\n\
+         call hioctane.bat\n\
          exit\n",
         c_drive.display()
     )
@@ -235,7 +235,8 @@ mod tests {
             Path::new("/tmp/rt"),
         );
         assert!(p.dosbox_conf.contains("window_size = default\n"));
-        assert!(p.dosbox_conf.contains("shader = none\n"));
+        assert!(p.dosbox_conf.contains("shader = nearest\n"));
+        assert!(p.dosbox_conf.contains("core = dynamic\n"));
         assert!(p.dosbox_conf.contains("cpu_cycles = 15000\n"));
         assert!(p.dosbox_conf.contains("cpu_cycles_protected = 15000\n"));
         assert!(p.dosbox_conf.contains("mididevice = none\n"));
@@ -244,7 +245,28 @@ mod tests {
             p.dosbox_conf
                 .contains("mount d \"/games/Hi-Octane\" -t cdrom\n")
         );
+        assert!(p.dosbox_conf.contains("call hioctane.bat\nexit\n"));
         assert!(p.mdi_ini.contains("DRIVER      OPL3.MDI\r\n"));
+    }
+
+    #[test]
+    fn xbr3d_and_80k_cycles_generate_smooth_svga_config() {
+        let settings = Settings {
+            shader: Some(Shader::Xbr3d),
+            cycles: Some(Cycles::Fixed80k),
+            ..Settings::default()
+        };
+        let p = plan(
+            &settings,
+            None,
+            &SourceKind::Iso(PathBuf::from("/games/Hi-Octane.iso")),
+            Path::new("/tmp/rt"),
+        );
+        assert!(p.dosbox_conf.contains("shader = scaler/xbr-lv2-3d\n"));
+        assert!(p.dosbox_conf.contains("core = dynamic\n"));
+        assert!(p.dosbox_conf.contains("cpu_cycles = 80000\n"));
+        assert!(p.dosbox_conf.contains("cpu_cycles_protected = 80000\n"));
+        assert!(p.dosbox_conf.contains("call hioctane.bat\nexit\n"));
     }
 
     #[test]
