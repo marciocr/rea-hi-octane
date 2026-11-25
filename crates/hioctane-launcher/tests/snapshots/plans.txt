@@ -77,8 +77,8 @@ shader = scaler/xbr-lv2-3d
 [cpu]
 core = dynamic
 cputype = pentium_mmx
-cpu_cycles = 30000
-cpu_cycles_protected = 30000
+cpu_cycles = 75000
+cpu_cycles_protected = 75000
 
 [mixer]
 rate = 44100
@@ -137,8 +137,8 @@ shader = sharp
 [cpu]
 core = dynamic
 cputype = pentium_mmx
-cpu_cycles = 30000
-cpu_cycles_protected = 30000
+cpu_cycles = 75000
+cpu_cycles_protected = 75000
 
 [mixer]
 rate = 44100

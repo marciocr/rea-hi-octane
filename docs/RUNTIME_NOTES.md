@@ -62,4 +62,4 @@ Status: ✅ verified · ⚠️ partly (see notes) · ❌ fails · — not yet ch
 
 - **2026-11-23**: Verified `--check` against `Hi-Octane (1995)(Electronic Arts)[!].iso` (read-only), all 44 unit/CLI/edition/egui_kittest/snapshot tests on Linux (`x86_64-unknown-linux-gnu`), and `sdk/scripts/launcher-check`.
 - **2026-11-25 (3)**: Lowered default `Recommended` / `SteamDeck` cycles to `fixed_20k` (`20000`) after live testing showed `80000` cycles with `core = dynamic` ran the game too fast.
-- **2026-11-25 (4)**: Added runtime `HIOCTANE.EXE` byte patch (`svga = on`, default in `Recommended` and `SteamDeck`) to boot directly in VESA 640×480 SVGA mode (`0x101`) with `xbr3d` + `fixed_30k` cycles. Verified `DISPLAY: VESA 640x480 256-colour graphics mode 101h` in headless `dosbox-staging 0.83.1`.
+- **2026-11-25 (4)**: Added runtime `HIOCTANE.EXE` byte patch (`svga = on`, default in `Recommended` and `SteamDeck`) to boot directly in VESA 640×480 SVGA mode (`0x101`) with `xbr3d`. Verified `DISPLAY: VESA 640x480 256-colour graphics mode 101h` in headless `dosbox-staging 0.83.1`, and live gameplay confirmed `fixed_75k` (`75000` cycles) gives the best balance for 640×480 SVGA.

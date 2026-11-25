@@ -5,18 +5,18 @@ Usage: <launcher> [options]
 Without options the settings window opens; Play saves them and starts the game.
 
 Options (each is also a launcher.cfg key):
-  --game <folder>                                             Game folder or ISO
-  --look original|recommended|steam_deck                      Look
-  --resolution <WxH>                                          Resolution
-  --shader xbr3d|xbr3|crt|crt_arcade|sharp|none               Shader
-  --aspect on|off                                             Keep 4:3 aspect
-  --cycles fixed_20k|fixed_30k|fixed_50k|fixed_80k|fixed_15k  CPU speed
-  --music midi|opl3|off                                       Music
-  --vsync on|off                                              VSync
-  --controller on|off                                         Controller
-  --svga on|off                                               Start in 640x480 SVGA
-  --runtime <folder>                                          Runtime folder
-  --dosbox <folder>                                           DOSBox Staging
+  --game <folder>                                                       Game folder or ISO
+  --look original|recommended|steam_deck                                Look
+  --resolution <WxH>                                                    Resolution
+  --shader xbr3d|xbr3|crt|crt_arcade|sharp|none                         Shader
+  --aspect on|off                                                       Keep 4:3 aspect
+  --cycles fixed_75k|fixed_20k|fixed_30k|fixed_50k|fixed_80k|fixed_15k  CPU speed
+  --music midi|opl3|off                                                 Music
+  --vsync on|off                                                        VSync
+  --controller on|off                                                   Controller
+  --svga on|off                                                         Start in 640x480 SVGA
+  --runtime <folder>                                                    Runtime folder
+  --dosbox <folder>                                                     DOSBox Staging
 
 Launcher switches:
   --settings   only the settings window (exit 0 after Play, 3 when closed)

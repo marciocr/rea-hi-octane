@@ -265,6 +265,7 @@ fn look_note(look: Look, screen: Option<(u32, u32)>) -> String {
         Some(Cycles::Fixed20k) => "20k",
         Some(Cycles::Fixed30k) => "30k",
         Some(Cycles::Fixed50k) => "50k",
+        Some(Cycles::Fixed75k) => "75k",
         Some(Cycles::Fixed80k) => "80k",
         None => "auto",
     };

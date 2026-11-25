@@ -71,7 +71,7 @@ fn render_dosbox_conf(
         "false"
     };
     let glshader = pic.shader.unwrap_or(Shader::Crt).dosbox_glshader();
-    let cycles = pic.cycles.unwrap_or(Cycles::Fixed20k).dosbox_cycles();
+    let cycles = pic.cycles.unwrap_or(Cycles::Fixed75k).dosbox_cycles();
     let mididevice = match pic.music.unwrap_or(Music::Opl3) {
         Music::Midi => "fluidsynth",
         Music::Opl3 | Music::Off => "none",
@@ -207,8 +207,8 @@ mod tests {
         assert!(p.svga_patch);
         assert!(p.dosbox_conf.contains("window_size = 1920x1080\n"));
         assert!(p.dosbox_conf.contains("shader = scaler/xbr-lv2-3d\n"));
-        assert!(p.dosbox_conf.contains("cpu_cycles = 30000\n"));
-        assert!(p.dosbox_conf.contains("cpu_cycles_protected = 30000\n"));
+        assert!(p.dosbox_conf.contains("cpu_cycles = 75000\n"));
+        assert!(p.dosbox_conf.contains("cpu_cycles_protected = 75000\n"));
         assert!(p.dosbox_conf.contains("mididevice = none\n"));
         assert!(
             p.dosbox_conf

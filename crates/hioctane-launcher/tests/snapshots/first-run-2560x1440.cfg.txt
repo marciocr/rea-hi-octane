@@ -26,8 +26,9 @@ aspect = on
 
 # Fixed DOSBox CPU cycles so Hi-Octane's physics and frame pacing stay
 # stable.
-# Values: fixed_20k, fixed_30k, fixed_50k, fixed_80k or fixed_15k.
-cycles = fixed_30k
+# Values: fixed_75k, fixed_20k, fixed_30k, fixed_50k, fixed_80k or
+# fixed_15k.
+cycles = fixed_75k
 
 # Music driver written to MDI.INI: General MIDI via FluidSynth, OPL3 FM, or
 # off.
