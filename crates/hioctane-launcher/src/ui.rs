@@ -262,6 +262,7 @@ fn look_note(look: Look, screen: Option<(u32, u32)>) -> String {
     };
     let cycles = match picture.cycles {
         Some(Cycles::Fixed15k) => "15k",
+        Some(Cycles::Fixed20k) => "20k",
         Some(Cycles::Fixed30k) => "30k",
         Some(Cycles::Fixed50k) => "50k",
         Some(Cycles::Fixed80k) => "80k",

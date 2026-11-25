@@ -4,6 +4,7 @@ All notable changes to this project will be documented in this file.
 
 ## Unreleased
 
+- Default `Recommended` and `SteamDeck` looks to `fixed_20k` (`20000` cycles) so game speed stays normal under `core = dynamic`.
 - Use `call hioctane.bat` in `[autoexec]` so `dosbox-staging` closes automatically when exiting the game.
 - Add `xbr3d`, `xbr3`, and `crt_arcade` shaders plus `fixed_80k` CPU cycles with `core = dynamic` for smooth 640×480 SVGA mode.
 - Default `Recommended` and `SteamDeck` looks to `OPL3.MDI` (`music = opl3`) to avoid the 1995 `MPU401.MDI` title-screen freeze; update `dosbox-staging.conf` keys for DOSBox Staging 0.83.1 (`cpu_cycles` + `cpu_cycles_protected`, `window_size`, `shader`, `memsize = 16`).

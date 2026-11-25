@@ -44,9 +44,10 @@ pub const SHADERS: &[(&str, &str)] = &[
 
 /// Fixed CPU cycles presets, as `(value, label)`.
 pub const CYCLES: &[(&str, &str)] = &[
+    ("fixed_20k", "20000 fixed (Normal speed)"),
     ("fixed_30k", "30000 fixed (Balanced)"),
     ("fixed_50k", "50000 fixed (High-res SVGA)"),
-    ("fixed_80k", "80000 fixed (Smooth 640x480 SVGA)"),
+    ("fixed_80k", "80000 fixed (Fast SVGA)"),
     ("fixed_15k", "15000 fixed (Classic Pentium)"),
 ];
 
@@ -205,7 +206,7 @@ impl Look {
                     resolution: Some(Resolution::Size(w, h)),
                     shader: Some(Shader::Crt),
                     aspect: Some(true),
-                    cycles: Some(Cycles::Fixed30k),
+                    cycles: Some(Cycles::Fixed20k),
                     music: Some(Music::Opl3),
                     vsync: Some(true),
                     controller: Some(true),
@@ -217,7 +218,7 @@ impl Look {
                     resolution: Some(Resolution::Size(w, h)),
                     shader: Some(Shader::Sharp),
                     aspect: Some(true),
-                    cycles: Some(Cycles::Fixed30k),
+                    cycles: Some(Cycles::Fixed20k),
                     music: Some(Music::Opl3),
                     vsync: Some(true),
                     controller: Some(true),
@@ -275,6 +276,7 @@ impl Shader {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Cycles {
+    Fixed20k,
     Fixed30k,
     Fixed50k,
     Fixed80k,
@@ -284,6 +286,7 @@ pub enum Cycles {
 impl Cycles {
     pub fn key(self) -> &'static str {
         match self {
+            Cycles::Fixed20k => "fixed_20k",
             Cycles::Fixed30k => "fixed_30k",
             Cycles::Fixed50k => "fixed_50k",
             Cycles::Fixed80k => "fixed_80k",
@@ -293,6 +296,7 @@ impl Cycles {
 
     pub fn from_key(key: &str) -> Option<Cycles> {
         match key {
+            "fixed_20k" => Some(Cycles::Fixed20k),
             "fixed_30k" => Some(Cycles::Fixed30k),
             "fixed_50k" => Some(Cycles::Fixed50k),
             "fixed_80k" => Some(Cycles::Fixed80k),
@@ -303,6 +307,7 @@ impl Cycles {
 
     pub fn dosbox_cycles(self) -> &'static str {
         match self {
+            Cycles::Fixed20k => "20000",
             Cycles::Fixed30k => "30000",
             Cycles::Fixed50k => "50000",
             Cycles::Fixed80k => "80000",
@@ -567,7 +572,7 @@ mod tests {
         assert_eq!(settings.resolution, Some(Resolution::Size(2560, 1440)));
         assert_eq!(settings.shader, Some(Shader::Crt));
         assert_eq!(settings.aspect, Some(true));
-        assert_eq!(settings.cycles, Some(Cycles::Fixed30k));
+        assert_eq!(settings.cycles, Some(Cycles::Fixed20k));
         assert_eq!(settings.music, Some(Music::Opl3));
         assert_eq!(settings.vsync, Some(true));
         assert_eq!(settings.controller, Some(true));

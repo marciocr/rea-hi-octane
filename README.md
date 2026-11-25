@@ -105,8 +105,8 @@ cycles, music driver, VSync and controller emulation individually.
 | Look | What it sets | When to pick it |
 | --- | --- | --- |
 | **Original** | Original size, unfiltered, 4:3 aspect, 15k cycles, OPL3 FM, VSync off, controller on | To play it as in its day |
-| **Recommended** | Screen size (or 1920×1080), CRT shader, 4:3 aspect, 30k cycles, OPL3 FM, VSync on, controller on | Most screens (picked on the first run) |
-| **Steam Deck** | 1280×800, Sharp shader, 4:3 aspect, 30k cycles, OPL3 FM, VSync on, controller on | The Steam Deck (picked on a Deck) |
+| **Recommended** | Screen size (or 1920×1080), CRT shader, 4:3 aspect, 20k cycles, OPL3 FM, VSync on, controller on | Most screens (picked on the first run) |
+| **Steam Deck** | 1280×800, Sharp shader, 4:3 aspect, 20k cycles, OPL3 FM, VSync on, controller on | The Steam Deck (picked on a Deck) |
 | **Custom** | Any change in the Picture tab | |
 
 The window works with a gamepad (d-pad moves, A changes the focused
@@ -126,7 +126,7 @@ underscores) and on the command line (with hyphens); `HioctaneLauncher
 | `resolution` / `--resolution` | Picture: Resolution | `WIDTHxHEIGHT`, `original` | default | DOSBox Staging window/display size. |
 | `shader` / `--shader` | Picture: Shader | `xbr3d`, `xbr3`, `crt`, `crt_arcade`, `sharp`, `none` | `crt` | Scaling shader in DOSBox Staging (`xbr3d` / `xbr3` smooth 3D/2D edges, `crt` / `crt_arcade` emulate CRT scanlines). |
 | `aspect` / `--aspect` | Picture: Keep 4:3 aspect | `on`, `off` | `on` | Keeps 4:3 proportions with side bars. |
-| `cycles` / `--cycles` | Picture: CPU speed | `fixed_30k`, `fixed_50k`, `fixed_80k`, `fixed_15k` | `fixed_30k` | Fixed CPU cycles (`fixed_80k` + `core = dynamic` for smooth 640×480 SVGA mode). |
+| `cycles` / `--cycles` | Picture: CPU speed | `fixed_20k`, `fixed_30k`, `fixed_50k`, `fixed_80k`, `fixed_15k` | `fixed_20k` | Fixed CPU cycles (`fixed_20k` for normal speed, higher values for 640×480 SVGA). |
 | `music` / `--music` | Picture: Music | `midi`, `opl3`, `off` | `opl3` | Music driver in `MDI.INI` and DOSBox MIDI device (`opl3` avoids the 1995 `MPU401.MDI` title-screen freeze). |
 | `vsync` / `--vsync` | Picture: VSync | `on`, `off` | `on` | Waits for screen refresh. |
 | `controller` / `--controller` | Picture: Controller | `on`, `off` | `on` | Enables DOS joystick emulation in DOSBox Staging. |
