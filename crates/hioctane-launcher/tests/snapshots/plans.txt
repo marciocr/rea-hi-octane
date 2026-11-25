@@ -3,22 +3,23 @@ args: -conf /runtime/hioctane/dosbox-staging.conf -noprimaryconf -nolocalconf -e
 -- dosbox-staging.conf --
 [sdl]
 fullscreen = false
-windowresolution = default
+window_size = default
 output = opengl
 vsync = off
 
 [dosbox]
 machine = svga_s3
-memsize = 32
+memsize = 16
 
 [render]
 aspect = true
-glshader = none
+shader = none
 
 [cpu]
 core = auto
 cputype = pentium_mmx
-cpu_cycles = fixed 15000
+cpu_cycles = 15000
+cpu_cycles_protected = 15000
 
 [mixer]
 rate = 44100
@@ -61,28 +62,29 @@ args: -conf /runtime/hioctane/dosbox-staging.conf -noprimaryconf -nolocalconf -e
 -- dosbox-staging.conf --
 [sdl]
 fullscreen = false
-windowresolution = 1920x1080
+window_size = 1920x1080
 output = opengl
 vsync = on
 
 [dosbox]
 machine = svga_s3
-memsize = 32
+memsize = 16
 
 [render]
 aspect = true
-glshader = crt-auto
+shader = crt-auto
 
 [cpu]
 core = auto
 cputype = pentium_mmx
-cpu_cycles = fixed 30000
+cpu_cycles = 30000
+cpu_cycles_protected = 30000
 
 [mixer]
 rate = 44100
 
 [midi]
-mididevice = fluidsynth
+mididevice = none
 
 [sblaster]
 sbtype = sb16
@@ -108,9 +110,9 @@ IRQ         7<CRLF>
 DMA_8_BIT   1<CRLF>
 DMA_16_BIT  5<CRLF>
 -- MDI.INI --
-DEVICE      Roland MPU-401 or 100% compatible<CRLF>
-DRIVER      MPU401.MDI<CRLF>
-IO_ADDR     330h<CRLF>
+DEVICE      Creative Labs Sound Blaster 16 or AWE32<CRLF>
+DRIVER      OPL3.MDI<CRLF>
+IO_ADDR     388h<CRLF>
 IRQ         -1<CRLF>
 DMA_8_BIT   -1<CRLF>
 DMA_16_BIT  -1<CRLF>
@@ -119,28 +121,29 @@ args: -conf /runtime/hioctane/dosbox-staging.conf -noprimaryconf -nolocalconf -e
 -- dosbox-staging.conf --
 [sdl]
 fullscreen = false
-windowresolution = 1280x800
+window_size = 1280x800
 output = opengl
 vsync = on
 
 [dosbox]
 machine = svga_s3
-memsize = 32
+memsize = 16
 
 [render]
 aspect = true
-glshader = sharp
+shader = sharp
 
 [cpu]
 core = auto
 cputype = pentium_mmx
-cpu_cycles = fixed 30000
+cpu_cycles = 30000
+cpu_cycles_protected = 30000
 
 [mixer]
 rate = 44100
 
 [midi]
-mididevice = fluidsynth
+mididevice = none
 
 [sblaster]
 sbtype = sb16
@@ -166,9 +169,9 @@ IRQ         7<CRLF>
 DMA_8_BIT   1<CRLF>
 DMA_16_BIT  5<CRLF>
 -- MDI.INI --
-DEVICE      Roland MPU-401 or 100% compatible<CRLF>
-DRIVER      MPU401.MDI<CRLF>
-IO_ADDR     330h<CRLF>
+DEVICE      Creative Labs Sound Blaster 16 or AWE32<CRLF>
+DRIVER      OPL3.MDI<CRLF>
+IO_ADDR     388h<CRLF>
 IRQ         -1<CRLF>
 DMA_8_BIT   -1<CRLF>
 DMA_16_BIT  -1<CRLF>
@@ -177,22 +180,23 @@ args: -conf /runtime/hioctane/dosbox-staging.conf -noprimaryconf -nolocalconf -e
 -- dosbox-staging.conf --
 [sdl]
 fullscreen = false
-windowresolution = default
+window_size = default
 output = opengl
 vsync = off
 
 [dosbox]
 machine = svga_s3
-memsize = 32
+memsize = 16
 
 [render]
 aspect = false
-glshader = sharp
+shader = sharp
 
 [cpu]
 core = auto
 cputype = pentium_mmx
-cpu_cycles = fixed 50000
+cpu_cycles = 50000
+cpu_cycles_protected = 50000
 
 [mixer]
 rate = 44100

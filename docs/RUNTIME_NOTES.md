@@ -60,4 +60,5 @@ Status: ✅ verified · ⚠️ partly (see notes) · ❌ fails · — not yet ch
 
 ## Log
 
-- **2026-11-23**: Verified `--check` against `Hi-Octane (1995)(Electronic Arts)[!].iso` (read-only), all 44 unit/CLI/edition/egui_kittest/snapshot tests on Linux (`x86_64-unknown-linux-gnu`), and `sdk/scripts/launcher-check`. Real-game `dosbox-staging` execution and Windows cross-build remain pending until `dosbox-staging` and `mingw-w64-gcc` are installed.
+- **2026-11-23**: Verified `--check` against `Hi-Octane (1995)(Electronic Arts)[!].iso` (read-only), all 44 unit/CLI/edition/egui_kittest/snapshot tests on Linux (`x86_64-unknown-linux-gnu`), and `sdk/scripts/launcher-check`.
+- **2026-11-25**: Tested with `dosbox-staging 0.83.1`: found that `MPU401.MDI` (General MIDI) froze Hi-Octane on the title screen (also missing `default.sf2`), and `cpu_cycles = fixed 30000` was rejected as invalid in 0.83.1 (falling back to 3000 cycles). Switched `Recommended` and `SteamDeck` defaults to `OPL3.MDI` (`music = opl3`), updated `dosbox-staging.conf` to `cpu_cycles` + `cpu_cycles_protected`, `window_size`, `shader`, and `memsize = 16`.

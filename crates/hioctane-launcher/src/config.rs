@@ -202,7 +202,7 @@ impl Look {
                     shader: Some(Shader::Crt),
                     aspect: Some(true),
                     cycles: Some(Cycles::Fixed30k),
-                    music: Some(Music::Midi),
+                    music: Some(Music::Opl3),
                     vsync: Some(true),
                     controller: Some(true),
                 }
@@ -214,7 +214,7 @@ impl Look {
                     shader: Some(Shader::Sharp),
                     aspect: Some(true),
                     cycles: Some(Cycles::Fixed30k),
-                    music: Some(Music::Midi),
+                    music: Some(Music::Opl3),
                     vsync: Some(true),
                     controller: Some(true),
                 }
@@ -284,9 +284,9 @@ impl Cycles {
 
     pub fn dosbox_cycles(self) -> &'static str {
         match self {
-            Cycles::Fixed30k => "fixed 30000",
-            Cycles::Fixed50k => "fixed 50000",
-            Cycles::Fixed15k => "fixed 15000",
+            Cycles::Fixed30k => "30000",
+            Cycles::Fixed50k => "50000",
+            Cycles::Fixed15k => "15000",
         }
     }
 }
@@ -548,7 +548,7 @@ mod tests {
         assert_eq!(settings.shader, Some(Shader::Crt));
         assert_eq!(settings.aspect, Some(true));
         assert_eq!(settings.cycles, Some(Cycles::Fixed30k));
-        assert_eq!(settings.music, Some(Music::Midi));
+        assert_eq!(settings.music, Some(Music::Opl3));
         assert_eq!(settings.vsync, Some(true));
         assert_eq!(settings.controller, Some(true));
 

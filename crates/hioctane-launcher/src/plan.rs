@@ -29,7 +29,7 @@ pub fn plan(
     let pic = settings.picture(screen);
     let dosbox_conf = render_dosbox_conf(&pic, source, runtime_dir);
     let dig_ini = render_dig_ini();
-    let mdi_ini = render_mdi_ini(pic.music.unwrap_or(Music::Midi));
+    let mdi_ini = render_mdi_ini(pic.music.unwrap_or(Music::Opl3));
     let conf_path = runtime_dir.join("dosbox-staging.conf");
     let args = vec![
         "-conf".to_owned(),
@@ -64,7 +64,7 @@ fn render_dosbox_conf(pic: &Picture, source: &SourceKind, runtime_dir: &Path) ->
     };
     let glshader = pic.shader.unwrap_or(Shader::Crt).dosbox_glshader();
     let cycles = pic.cycles.unwrap_or(Cycles::Fixed30k).dosbox_cycles();
-    let mididevice = match pic.music.unwrap_or(Music::Midi) {
+    let mididevice = match pic.music.unwrap_or(Music::Opl3) {
         Music::Midi => "fluidsynth",
         Music::Opl3 | Music::Off => "none",
     };
@@ -83,22 +83,23 @@ fn render_dosbox_conf(pic: &Picture, source: &SourceKind, runtime_dir: &Path) ->
     format!(
         "[sdl]\n\
          fullscreen = {fullscreen}\n\
-         windowresolution = {windowresolution}\n\
+         window_size = {windowresolution}\n\
          output = opengl\n\
          vsync = {vsync}\n\
          \n\
          [dosbox]\n\
          machine = svga_s3\n\
-         memsize = 32\n\
+         memsize = 16\n\
          \n\
          [render]\n\
          aspect = {aspect}\n\
-         glshader = {glshader}\n\
+         shader = {glshader}\n\
          \n\
          [cpu]\n\
          core = auto\n\
          cputype = pentium_mmx\n\
          cpu_cycles = {cycles}\n\
+         cpu_cycles_protected = {cycles}\n\
          \n\
          [mixer]\n\
          rate = 44100\n\
@@ -181,7 +182,7 @@ mod tests {
     use std::path::PathBuf;
 
     #[test]
-    fn recommended_look_generates_fluidsynth_and_crt_shader() {
+    fn recommended_look_generates_opl3_and_crt_shader() {
         let settings = Settings {
             look: Some(Look::Recommended),
             ..Settings::default()
@@ -192,16 +193,33 @@ mod tests {
             &SourceKind::Iso(PathBuf::from("/games/Hi-Octane.iso")),
             Path::new("/tmp/rt"),
         );
-        assert!(p.dosbox_conf.contains("windowresolution = 1920x1080\n"));
-        assert!(p.dosbox_conf.contains("glshader = crt-auto\n"));
-        assert!(p.dosbox_conf.contains("cpu_cycles = fixed 30000\n"));
-        assert!(p.dosbox_conf.contains("mididevice = fluidsynth\n"));
+        assert!(p.dosbox_conf.contains("window_size = 1920x1080\n"));
+        assert!(p.dosbox_conf.contains("shader = crt-auto\n"));
+        assert!(p.dosbox_conf.contains("cpu_cycles = 30000\n"));
+        assert!(p.dosbox_conf.contains("cpu_cycles_protected = 30000\n"));
+        assert!(p.dosbox_conf.contains("mididevice = none\n"));
         assert!(
             p.dosbox_conf
                 .contains("imgmount d \"/games/Hi-Octane.iso\" -t iso\n")
         );
-        assert!(p.mdi_ini.contains("DRIVER      MPU401.MDI\r\n"));
+        assert!(p.mdi_ini.contains("DRIVER      OPL3.MDI\r\n"));
         assert!(p.dig_ini.contains("DRIVER      SB16.DIG\r\n"));
+    }
+
+    #[test]
+    fn midi_option_generates_fluidsynth_and_mpu401() {
+        let settings = Settings {
+            music: Some(Music::Midi),
+            ..Settings::default()
+        };
+        let p = plan(
+            &settings,
+            None,
+            &SourceKind::Iso(PathBuf::from("/games/Hi-Octane.iso")),
+            Path::new("/tmp/rt"),
+        );
+        assert!(p.dosbox_conf.contains("mididevice = fluidsynth\n"));
+        assert!(p.mdi_ini.contains("DRIVER      MPU401.MDI\r\n"));
     }
 
     #[test]
@@ -216,9 +234,10 @@ mod tests {
             &SourceKind::Folder(PathBuf::from("/games/Hi-Octane")),
             Path::new("/tmp/rt"),
         );
-        assert!(p.dosbox_conf.contains("windowresolution = default\n"));
-        assert!(p.dosbox_conf.contains("glshader = none\n"));
-        assert!(p.dosbox_conf.contains("cpu_cycles = fixed 15000\n"));
+        assert!(p.dosbox_conf.contains("window_size = default\n"));
+        assert!(p.dosbox_conf.contains("shader = none\n"));
+        assert!(p.dosbox_conf.contains("cpu_cycles = 15000\n"));
+        assert!(p.dosbox_conf.contains("cpu_cycles_protected = 15000\n"));
         assert!(p.dosbox_conf.contains("mididevice = none\n"));
         assert!(p.dosbox_conf.contains("vsync = off\n"));
         assert!(

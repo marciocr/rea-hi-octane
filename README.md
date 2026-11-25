@@ -105,8 +105,8 @@ cycles, music driver, VSync and controller emulation individually.
 | Look | What it sets | When to pick it |
 | --- | --- | --- |
 | **Original** | Original size, unfiltered, 4:3 aspect, 15k cycles, OPL3 FM, VSync off, controller on | To play it as in its day |
-| **Recommended** | Screen size (or 1920×1080), CRT shader, 4:3 aspect, 30k cycles, General MIDI, VSync on, controller on | Most screens (picked on the first run) |
-| **Steam Deck** | 1280×800, Sharp shader, 4:3 aspect, 30k cycles, General MIDI, VSync on, controller on | The Steam Deck (picked on a Deck) |
+| **Recommended** | Screen size (or 1920×1080), CRT shader, 4:3 aspect, 30k cycles, OPL3 FM, VSync on, controller on | Most screens (picked on the first run) |
+| **Steam Deck** | 1280×800, Sharp shader, 4:3 aspect, 30k cycles, OPL3 FM, VSync on, controller on | The Steam Deck (picked on a Deck) |
 | **Custom** | Any change in the Picture tab | |
 
 The window works with a gamepad (d-pad moves, A changes the focused
@@ -127,7 +127,7 @@ underscores) and on the command line (with hyphens); `HioctaneLauncher
 | `shader` / `--shader` | Picture: Shader | `sharp`, `crt`, `none` | `crt` | Scaling shader in DOSBox Staging. |
 | `aspect` / `--aspect` | Picture: Keep 4:3 aspect | `on`, `off` | `on` | Keeps 4:3 proportions with side bars. |
 | `cycles` / `--cycles` | Picture: CPU speed | `fixed_30k`, `fixed_50k`, `fixed_15k` | `fixed_30k` | Fixed CPU cycles for stable physics and frame pacing. |
-| `music` / `--music` | Picture: Music | `midi`, `opl3`, `off` | `midi` | Music driver in `MDI.INI` and DOSBox MIDI device. |
+| `music` / `--music` | Picture: Music | `midi`, `opl3`, `off` | `opl3` | Music driver in `MDI.INI` and DOSBox MIDI device (`opl3` avoids the 1995 `MPU401.MDI` title-screen freeze). |
 | `vsync` / `--vsync` | Picture: VSync | `on`, `off` | `on` | Waits for screen refresh. |
 | `controller` / `--controller` | Picture: Controller | `on`, `off` | `on` | Enables DOS joystick emulation in DOSBox Staging. |
 | `runtime` / `--runtime` | — (file and flag only) | a folder | `runtime` beside `launcher.log` | Where the launcher keeps `C:\HIOCTANE.CD` and `dosbox-staging.conf`. |

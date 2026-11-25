@@ -32,7 +32,7 @@ cycles = fixed_30k
 # Music driver written to MDI.INI: General MIDI via FluidSynth, OPL3 FM, or
 # off.
 # Values: midi, opl3 or off.
-music = midi
+music = opl3
 
 # Waits for the screen's refresh: no tearing, slightly more input delay.
 # Values: on or off.

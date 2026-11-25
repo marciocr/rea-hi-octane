@@ -53,9 +53,9 @@ Additional file digests observed in `Hi-Octane (1995)(Electronic Arts)[!].iso` (
 
 | Spot | Applies? | Finding | Fixed by |
 |---|---|---|---|
-| Timers and frame pacing on fast CPUs | yes | Magic Carpet-derived engine runs uncapped on fast CPUs | Fixed `cpu_cycles` in `dosbox-staging.conf` (`fixed 15000` / `30000` / `50000`) |
+| Timers and frame pacing on fast CPUs | yes | Magic Carpet-derived engine runs uncapped on fast CPUs | `cpu_cycles` and `cpu_cycles_protected` (`15000` / `30000` / `50000`) in `dosbox-staging.conf` |
 | Multi-core affinity | no | Single-threaded DOS/4GW under DOSBox Staging | N/A |
-| DirectSound3D / EAX audio | no | Uses Miles Sound System (`AIL3`) in DOS | Generate `DIG.INI` (SB16) and `MDI.INI` (MPU-401 FluidSynth or OPL3) |
+| DirectSound3D / EAX audio | no | Uses Miles Sound System (`AIL3`) in DOS; unpatched 1995 `MPU401.MDI` (1896 bytes) freezes on the title screen | Default to `OPL3.MDI` (`music = opl3`, `mididevice = none`); keep `midi` as opt-in |
 | CD audio | no | Digital SFX (`SOUND.DAT`) and MIDI (`MUSIC.DAT`) | Generated `DIG.INI` / `MDI.INI` |
 | Intro-video codecs | no | DOS `INTRO.EXE` + `INTRO.DAT` | Handled by DOSBox Staging |
 | Resolution and aspect tables | yes | 320×200 and 640×480 are 4:3 | `aspect = true` and `glshader` (`crt-auto` / `sharp` / `none`) |
