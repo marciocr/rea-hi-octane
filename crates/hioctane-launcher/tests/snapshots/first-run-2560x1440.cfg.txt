@@ -17,7 +17,7 @@ resolution = 2560x1440
 # How DOSBox Staging scales the 4:3 picture: crisp pixels, a CRT mask, or
 # unfiltered.
 # Values: xbr3d, xbr3, crt, crt_arcade, sharp or none.
-shader = crt
+shader = xbr3d
 
 # Keeps the original 4:3 proportions with side bars instead of stretching to
 # widescreen.
@@ -27,7 +27,7 @@ aspect = on
 # Fixed DOSBox CPU cycles so Hi-Octane's physics and frame pacing stay
 # stable.
 # Values: fixed_20k, fixed_30k, fixed_50k, fixed_80k or fixed_15k.
-cycles = fixed_20k
+cycles = fixed_30k
 
 # Music driver written to MDI.INI: General MIDI via FluidSynth, OPL3 FM, or
 # off.
@@ -41,6 +41,11 @@ vsync = on
 # Enables DOS joystick emulation in DOSBox Staging for modern gamepads.
 # Values: on or off.
 controller = on
+
+# Starts Hi-Octane directly in 640x480 SVGA mode instead of 320x200 VGA
+# (patches the private runtime copy only).
+# Values: on or off.
+svga = on
 
 # Where the launcher keeps its private copy of C:\HIOCTANE.CD and
 # dosbox-staging.conf.

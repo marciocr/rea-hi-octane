@@ -1,4 +1,4 @@
-=== look: original ===
+=== look: original (svga_patch=false) ===
 args: -conf /runtime/hioctane/dosbox-staging.conf -noprimaryconf -nolocalconf -exit
 -- dosbox-staging.conf --
 [sdl]
@@ -57,7 +57,7 @@ IO_ADDR     388h<CRLF>
 IRQ         -1<CRLF>
 DMA_8_BIT   -1<CRLF>
 DMA_16_BIT  -1<CRLF>
-=== look: recommended ===
+=== look: recommended (svga_patch=true) ===
 args: -conf /runtime/hioctane/dosbox-staging.conf -noprimaryconf -nolocalconf -exit
 -- dosbox-staging.conf --
 [sdl]
@@ -72,13 +72,13 @@ memsize = 16
 
 [render]
 aspect = true
-shader = crt-auto
+shader = scaler/xbr-lv2-3d
 
 [cpu]
 core = dynamic
 cputype = pentium_mmx
-cpu_cycles = 20000
-cpu_cycles_protected = 20000
+cpu_cycles = 30000
+cpu_cycles_protected = 30000
 
 [mixer]
 rate = 44100
@@ -99,8 +99,9 @@ joysticktype = auto
 [autoexec]
 mount c "/runtime/hioctane/c_drive"
 imgmount d "/games/Hi-Octane.iso" -t iso
+set PATH=D:\;Z:\
 d:
-call hioctane.bat
+c:\hioctane.cd\hioctane.exe
 exit
 -- DIG.INI --
 DEVICE      Creative Labs Sound Blaster 16 or AWE32<CRLF>
@@ -116,7 +117,7 @@ IO_ADDR     388h<CRLF>
 IRQ         -1<CRLF>
 DMA_8_BIT   -1<CRLF>
 DMA_16_BIT  -1<CRLF>
-=== look: steam_deck ===
+=== look: steam_deck (svga_patch=true) ===
 args: -conf /runtime/hioctane/dosbox-staging.conf -noprimaryconf -nolocalconf -exit
 -- dosbox-staging.conf --
 [sdl]
@@ -136,8 +137,8 @@ shader = sharp
 [cpu]
 core = dynamic
 cputype = pentium_mmx
-cpu_cycles = 20000
-cpu_cycles_protected = 20000
+cpu_cycles = 30000
+cpu_cycles_protected = 30000
 
 [mixer]
 rate = 44100
@@ -158,8 +159,9 @@ joysticktype = auto
 [autoexec]
 mount c "/runtime/hioctane/c_drive"
 imgmount d "/games/Hi-Octane.iso" -t iso
+set PATH=D:\;Z:\
 d:
-call hioctane.bat
+c:\hioctane.cd\hioctane.exe
 exit
 -- DIG.INI --
 DEVICE      Creative Labs Sound Blaster 16 or AWE32<CRLF>
@@ -217,8 +219,9 @@ joysticktype = none
 [autoexec]
 mount c "/runtime/hioctane/c_drive"
 mount d "/games/Hi-Octane" -t cdrom
+set PATH=D:\;Z:\
 d:
-call hioctane.bat
+c:\hioctane.cd\hioctane.exe
 exit
 -- MDI.INI --
 DEVICE      None<CRLF>

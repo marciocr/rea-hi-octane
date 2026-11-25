@@ -76,7 +76,11 @@ fn plan_for_each_look_and_custom_options() {
             ..Settings::default()
         };
         let p = plan::plan(&settings, Some((1920, 1080)), &iso, rt);
-        out.push_str(&format!("=== look: {} ===\n", look.key()));
+        out.push_str(&format!(
+            "=== look: {} (svga_patch={}) ===\n",
+            look.key(),
+            p.svga_patch
+        ));
         out.push_str(&format!("args: {}\n", p.args.join(" ")));
         out.push_str("-- dosbox-staging.conf --\n");
         out.push_str(&p.dosbox_conf);

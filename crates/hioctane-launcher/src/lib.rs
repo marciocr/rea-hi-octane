@@ -28,6 +28,7 @@ pub mod edition;
 pub mod form;
 pub mod iso;
 pub mod palette;
+pub mod patch;
 pub mod plan;
 pub mod runtime;
 pub mod ui;

@@ -14,7 +14,9 @@ use rea_launcher::runtime::{Policy, Stamp};
 use rea_launcher::saves::{FirstRun, Mirror};
 use rea_launcher::{fsx, paths};
 
-use crate::edition::SourceKind;
+use crate::edition::{self, Found, GAME_EXE_REL, SourceKind};
+use crate::iso;
+use crate::patch;
 use crate::plan::Plan;
 
 /// The runtime's record of what it brought over.
@@ -46,6 +48,7 @@ impl Policy for GamePolicy {
     fn owned(&self, rel: &str, _source: Stamp) -> bool {
         let upper = rel.to_ascii_uppercase();
         upper == "DOSBOX-STAGING.CONF"
+            || upper == "C_DRIVE/HIOCTANE.CD/HIOCTANE.EXE"
             || upper == "C_DRIVE/HIOCTANE.CD/SOUND/DIG.INI"
             || upper == "C_DRIVE/HIOCTANE.CD/SOUND/MDI.INI"
     }
@@ -71,6 +74,38 @@ fn write_plan(runtime: &Path, plan: &Plan) -> io::Result<()> {
     fsx::write_atomic(&runtime.join("dosbox-staging.conf"), &plan.dosbox_conf)?;
     fsx::write_atomic(&cd_root.join("SOUND").join("DIG.INI"), &plan.dig_ini)?;
     fsx::write_atomic(&cd_root.join("SOUND").join("MDI.INI"), &plan.mdi_ini)?;
+    Ok(())
+}
+
+/// Places a patched copy of `HIOCTANE.EXE` in `<runtime>/c_drive/HIOCTANE.CD/HIOCTANE.EXE`
+/// when `svga_patch` is true, verifying the exact build identity first.
+pub fn prepare_executable(found: &Found, runtime: &Path, svga_patch: bool) -> Result<(), String> {
+    if !svga_patch {
+        return Ok(());
+    }
+    let mut bytes = match &found.source {
+        SourceKind::Iso(iso_path) => iso::read_file(iso_path, GAME_EXE_REL).map_err(|error| {
+            format!(
+                "Cannot read {GAME_EXE_REL} from {}: {error}",
+                iso_path.display()
+            )
+        })?,
+        SourceKind::Folder(_) => fs::read(&found.exe)
+            .map_err(|error| format!("Cannot read {}: {error}", found.exe.display()))?,
+    };
+    let identified =
+        edition::identify(&bytes).map_err(|digest| edition::unknown_message(&digest))?;
+    if identified != found.edition {
+        return Err("Executable edition changed before patching.".to_owned());
+    }
+    patch::apply_svga_start(&mut bytes)
+        .map_err(|error| format!("Cannot apply 640x480 SVGA patch: {error:?}"))?;
+    let dest = runtime
+        .join("c_drive")
+        .join("HIOCTANE.CD")
+        .join("HIOCTANE.EXE");
+    fsx::write_atomic(&dest, &bytes)
+        .map_err(|error| format!("Cannot write {}: {error}", dest.display()))?;
     Ok(())
 }
 

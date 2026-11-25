@@ -14,6 +14,7 @@ Options (each is also a launcher.cfg key):
   --music midi|opl3|off                                       Music
   --vsync on|off                                              VSync
   --controller on|off                                         Controller
+  --svga on|off                                               Start in 640x480 SVGA
   --runtime <folder>                                          Runtime folder
   --dosbox <folder>                                           DOSBox Staging
 

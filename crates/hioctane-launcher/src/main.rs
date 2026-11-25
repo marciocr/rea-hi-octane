@@ -267,9 +267,11 @@ fn run_mode(out: &Out, invocation: Invocation) -> Result<i32, String> {
         .unwrap_or_else(|| home().join("runtime"));
     let plan = plan::plan(&settings, screen, &found.source, &runtime_dir);
     runtime::prepare(&found.source, &runtime_dir, &plan)?;
+    runtime::prepare_executable(&found, &runtime_dir, plan.svga_patch)?;
     out.log.line(&format!(
-        "runtime: {}, picture: {}",
+        "runtime: {}, svga_patch: {}, picture: {}",
         runtime_dir.display(),
+        plan.svga_patch,
         settings.picture(screen).describe()
     ));
 

@@ -273,7 +273,12 @@ fn look_note(look: Look, screen: Option<(u32, u32)>) -> String {
         Some(Music::Opl3) => "OPL3",
         Some(Music::Off) | None => "No music",
     };
-    format!("{size}, {shader}, {cycles} cycles, {music}.")
+    let mode = if picture.svga.unwrap_or(true) {
+        "640×480"
+    } else {
+        "320×200"
+    };
+    format!("{size}, {mode}, {shader}, {cycles} cycles, {music}.")
 }
 
 /// Every option row that is not on the Play tab and has a window control.

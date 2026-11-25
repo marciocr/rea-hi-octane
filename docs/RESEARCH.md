@@ -20,6 +20,7 @@ observations, inferences and decisions apart.
 | [jopadan/hioctane](https://github.com/jopadan/hioctane) | Open-source C++ engine reimplementation | Open source | partial | Original data files | Not used: launcher targets the original DOS binary |
 | [woalexan/hi-octane202x](https://github.com/woalexan/hi-octane202x) | Modern source-port experiment | Open source | partial | Original data files | Not used: launcher targets the original DOS binary |
 | [movAX13h/HiOctaneTools](https://github.com/movAX13h/HiOctaneTools) | Level/asset inspection and modding tools | Open source | no | Original data files | Not used: modding tool, not a runtime fix |
+| 640×480 SVGA startup patch | Boots directly in 640×480 VESA SVGA (`ScreenMode = 8`) instead of 320×200 VGA | MIT OR Apache-2.0 | yes | 1995 6-track CD (`c046d002...`) | Our own (draft C1) |
 
 ## Owner decisions
 

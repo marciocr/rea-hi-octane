@@ -125,6 +125,13 @@ pub const OPTIONS: &[OptionSpec] = &[
         "Enables DOS joystick emulation in DOSBox Staging for modern gamepads.",
     ),
     OptionSpec::new(
+        "svga",
+        Kind::Toggle,
+        "Start in 640x480 SVGA",
+        "Starts Hi-Octane directly in 640x480 SVGA mode instead of 320x200 VGA \
+         (patches the private runtime copy only).",
+    ),
+    OptionSpec::new(
         "runtime",
         Kind::Path,
         "Runtime folder",
@@ -199,17 +206,19 @@ impl Look {
                 music: Some(Music::Opl3),
                 vsync: Some(false),
                 controller: Some(true),
+                svga: Some(false),
             },
             Look::Recommended => {
                 let (w, h) = screen.and_then(display::landscape).unwrap_or((1920, 1080));
                 Picture {
                     resolution: Some(Resolution::Size(w, h)),
-                    shader: Some(Shader::Crt),
+                    shader: Some(Shader::Xbr3d),
                     aspect: Some(true),
-                    cycles: Some(Cycles::Fixed20k),
+                    cycles: Some(Cycles::Fixed30k),
                     music: Some(Music::Opl3),
                     vsync: Some(true),
                     controller: Some(true),
+                    svga: Some(true),
                 }
             }
             Look::SteamDeck => {
@@ -218,10 +227,11 @@ impl Look {
                     resolution: Some(Resolution::Size(w, h)),
                     shader: Some(Shader::Sharp),
                     aspect: Some(true),
-                    cycles: Some(Cycles::Fixed20k),
+                    cycles: Some(Cycles::Fixed30k),
                     music: Some(Music::Opl3),
                     vsync: Some(true),
                     controller: Some(true),
+                    svga: Some(true),
                 }
             }
         }
@@ -352,11 +362,12 @@ pub struct Picture {
     pub music: Option<Music>,
     pub vsync: Option<bool>,
     pub controller: Option<bool>,
+    pub svga: Option<bool>,
 }
 
 impl Picture {
     /// The values as `(key, launcher.cfg text)`, for the window and the log.
-    pub fn values(&self) -> [(&'static str, Option<String>); 7] {
+    pub fn values(&self) -> [(&'static str, Option<String>); 8] {
         [
             ("resolution", self.resolution.map(|r| r.to_string())),
             ("shader", self.shader.map(|s| s.key().to_owned())),
@@ -368,6 +379,7 @@ impl Picture {
                 "controller",
                 self.controller.map(|on| cfg::on_off(on).to_owned()),
             ),
+            ("svga", self.svga.map(|on| cfg::on_off(on).to_owned())),
         ]
     }
 
@@ -393,6 +405,7 @@ pub struct Settings {
     pub music: Option<Music>,
     pub vsync: Option<bool>,
     pub controller: Option<bool>,
+    pub svga: Option<bool>,
     pub runtime: Option<PathBuf>,
     pub dosbox: Option<PathBuf>,
 }
@@ -416,6 +429,7 @@ impl Settings {
                 self.music = None;
                 self.vsync = None;
                 self.controller = None;
+                self.svga = None;
             }
             ("resolution", Value::Size(resolution)) => self.resolution = Some(resolution),
             ("shader", Value::Choice(choice)) => {
@@ -430,6 +444,7 @@ impl Settings {
             }
             ("vsync", Value::Toggle(on)) => self.vsync = Some(on),
             ("controller", Value::Toggle(on)) => self.controller = Some(on),
+            ("svga", Value::Toggle(on)) => self.svga = Some(on),
             _ => return Err(Rejected::Unknown),
         }
         Ok(())
@@ -447,6 +462,7 @@ impl Settings {
             self.music = None;
             self.vsync = None;
             self.controller = None;
+            self.svga = None;
         }
         self.game = flags.game.or(self.game);
         self.runtime = flags.runtime.or(self.runtime);
@@ -458,6 +474,7 @@ impl Settings {
         self.music = flags.music.or(self.music);
         self.vsync = flags.vsync.or(self.vsync);
         self.controller = flags.controller.or(self.controller);
+        self.svga = flags.svga.or(self.svga);
         self
     }
 
@@ -476,6 +493,7 @@ impl Settings {
             music: self.music.or(base.music),
             vsync: self.vsync.or(base.vsync),
             controller: self.controller.or(base.controller),
+            svga: self.svga.or(base.svga),
         }
     }
 }
@@ -570,17 +588,19 @@ mod tests {
         assert!(warnings.is_empty(), "{warnings:?}");
         assert_eq!(settings.look, Some(Look::Recommended));
         assert_eq!(settings.resolution, Some(Resolution::Size(2560, 1440)));
-        assert_eq!(settings.shader, Some(Shader::Crt));
+        assert_eq!(settings.shader, Some(Shader::Xbr3d));
         assert_eq!(settings.aspect, Some(true));
-        assert_eq!(settings.cycles, Some(Cycles::Fixed20k));
+        assert_eq!(settings.cycles, Some(Cycles::Fixed30k));
         assert_eq!(settings.music, Some(Music::Opl3));
         assert_eq!(settings.vsync, Some(true));
         assert_eq!(settings.controller, Some(true));
+        assert_eq!(settings.svga, Some(true));
 
         let deck = parse_file(&first_run_text(Some((800, 1280)))).0;
         assert_eq!(deck.look, Some(Look::SteamDeck));
         assert_eq!(deck.resolution, Some(Resolution::Size(1280, 800)));
         assert_eq!(deck.shader, Some(Shader::Sharp));
+        assert_eq!(deck.svga, Some(true));
     }
 
     #[test]
@@ -596,6 +616,7 @@ mod tests {
                 music: Some(Music::Opl3),
                 vsync: Some(true),
                 controller: Some(true),
+                svga: Some(false),
             }
         );
         let unset = Settings::default().picture(None);

@@ -4,6 +4,7 @@ All notable changes to this project will be documented in this file.
 
 ## Unreleased
 
+- Add `svga` (`--svga`) runtime binary patch to boot Hi-Octane directly in 640×480 VESA SVGA mode (`ScreenMode = 8`), enabled by default in `Recommended` (`xbr3d` + `fixed_30k`) and `SteamDeck`.
 - Default `Recommended` and `SteamDeck` looks to `fixed_20k` (`20000` cycles) so game speed stays normal under `core = dynamic`.
 - Use `call hioctane.bat` in `[autoexec]` so `dosbox-staging` closes automatically when exiting the game.
 - Add `xbr3d`, `xbr3`, and `crt_arcade` shaders plus `fixed_80k` CPU cycles with `core = dynamic` for smooth 640×480 SVGA mode.

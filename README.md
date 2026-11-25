@@ -105,8 +105,8 @@ cycles, music driver, VSync and controller emulation individually.
 | Look | What it sets | When to pick it |
 | --- | --- | --- |
 | **Original** | Original size, unfiltered, 4:3 aspect, 15k cycles, OPL3 FM, VSync off, controller on | To play it as in its day |
-| **Recommended** | Screen size (or 1920×1080), CRT shader, 4:3 aspect, 20k cycles, OPL3 FM, VSync on, controller on | Most screens (picked on the first run) |
-| **Steam Deck** | 1280×800, Sharp shader, 4:3 aspect, 20k cycles, OPL3 FM, VSync on, controller on | The Steam Deck (picked on a Deck) |
+| **Recommended** | Screen size (or 1920×1080), 640×480 SVGA, xBR 3D shader, 4:3 aspect, 30k cycles, OPL3 FM, VSync on, controller on | Most screens (picked on the first run) |
+| **Steam Deck** | 1280×800, 640×480 SVGA, Sharp shader, 4:3 aspect, 30k cycles, OPL3 FM, VSync on, controller on | The Steam Deck (picked on a Deck) |
 | **Custom** | Any change in the Picture tab | |
 
 The window works with a gamepad (d-pad moves, A changes the focused
@@ -130,6 +130,7 @@ underscores) and on the command line (with hyphens); `HioctaneLauncher
 | `music` / `--music` | Picture: Music | `midi`, `opl3`, `off` | `opl3` | Music driver in `MDI.INI` and DOSBox MIDI device (`opl3` avoids the 1995 `MPU401.MDI` title-screen freeze). |
 | `vsync` / `--vsync` | Picture: VSync | `on`, `off` | `on` | Waits for screen refresh. |
 | `controller` / `--controller` | Picture: Controller | `on`, `off` | `on` | Enables DOS joystick emulation in DOSBox Staging. |
+| `svga` / `--svga` | Picture: Start in 640x480 SVGA | `on`, `off` | `on` | Boots directly in 640×480 SVGA mode instead of 320×200 VGA (patches the private runtime copy only). |
 | `runtime` / `--runtime` | — (file and flag only) | a folder | `runtime` beside `launcher.log` | Where the launcher keeps `C:\HIOCTANE.CD` and `dosbox-staging.conf`. |
 | `dosbox` / `--dosbox` | — (file and flag only) | a path | `dosbox-staging` on `PATH` | Path to the `dosbox-staging` executable. |
 

@@ -69,6 +69,7 @@ impl Form {
             music: settings.music,
             vsync: settings.vsync,
             controller: settings.controller,
+            svga: settings.svga,
         };
         if let Some(look) = settings.look
             && look.picture(screen) != current

@@ -16,6 +16,7 @@ pub struct Plan {
     pub dig_ini: String,
     pub mdi_ini: String,
     pub args: Vec<String>,
+    pub svga_patch: bool,
 }
 
 /// Builds the deterministic launch [`Plan`] for `settings`, `source`, and
@@ -27,7 +28,8 @@ pub fn plan(
     runtime_dir: &Path,
 ) -> Plan {
     let pic = settings.picture(screen);
-    let dosbox_conf = render_dosbox_conf(&pic, source, runtime_dir);
+    let svga_patch = pic.svga.unwrap_or(true);
+    let dosbox_conf = render_dosbox_conf(&pic, source, runtime_dir, svga_patch);
     let dig_ini = render_dig_ini();
     let mdi_ini = render_mdi_ini(pic.music.unwrap_or(Music::Opl3));
     let conf_path = runtime_dir.join("dosbox-staging.conf");
@@ -43,10 +45,16 @@ pub fn plan(
         dig_ini,
         mdi_ini,
         args,
+        svga_patch,
     }
 }
 
-fn render_dosbox_conf(pic: &Picture, source: &SourceKind, runtime_dir: &Path) -> String {
+fn render_dosbox_conf(
+    pic: &Picture,
+    source: &SourceKind,
+    runtime_dir: &Path,
+    svga_patch: bool,
+) -> String {
     let (fullscreen, windowresolution) = match pic.resolution {
         Some(Resolution::Size(w, h)) => ("false", format!("{w}x{h}")),
         Some(Resolution::Fullscreen) => ("true", "desktop".to_owned()),
@@ -78,6 +86,11 @@ fn render_dosbox_conf(pic: &Picture, source: &SourceKind, runtime_dir: &Path) ->
     let mount_d = match source {
         SourceKind::Iso(iso) => format!("imgmount d \"{}\" -t iso", iso.display()),
         SourceKind::Folder(dir) => format!("mount d \"{}\" -t cdrom", dir.display()),
+    };
+    let launch_lines = if svga_patch {
+        "set PATH=D:\\;Z:\\\nd:\nc:\\hioctane.cd\\hioctane.exe\nexit"
+    } else {
+        "d:\ncall hioctane.bat\nexit"
     };
 
     format!(
@@ -120,9 +133,7 @@ fn render_dosbox_conf(pic: &Picture, source: &SourceKind, runtime_dir: &Path) ->
          [autoexec]\n\
          mount c \"{}\"\n\
          {mount_d}\n\
-         d:\n\
-         call hioctane.bat\n\
-         exit\n",
+         {launch_lines}\n",
         c_drive.display()
     )
 }
@@ -193,14 +204,19 @@ mod tests {
             &SourceKind::Iso(PathBuf::from("/games/Hi-Octane.iso")),
             Path::new("/tmp/rt"),
         );
+        assert!(p.svga_patch);
         assert!(p.dosbox_conf.contains("window_size = 1920x1080\n"));
-        assert!(p.dosbox_conf.contains("shader = crt-auto\n"));
-        assert!(p.dosbox_conf.contains("cpu_cycles = 20000\n"));
-        assert!(p.dosbox_conf.contains("cpu_cycles_protected = 20000\n"));
+        assert!(p.dosbox_conf.contains("shader = scaler/xbr-lv2-3d\n"));
+        assert!(p.dosbox_conf.contains("cpu_cycles = 30000\n"));
+        assert!(p.dosbox_conf.contains("cpu_cycles_protected = 30000\n"));
         assert!(p.dosbox_conf.contains("mididevice = none\n"));
         assert!(
             p.dosbox_conf
                 .contains("imgmount d \"/games/Hi-Octane.iso\" -t iso\n")
+        );
+        assert!(
+            p.dosbox_conf
+                .contains("set PATH=D:\\;Z:\\\nd:\nc:\\hioctane.cd\\hioctane.exe\nexit\n")
         );
         assert!(p.mdi_ini.contains("DRIVER      OPL3.MDI\r\n"));
         assert!(p.dig_ini.contains("DRIVER      SB16.DIG\r\n"));
@@ -234,6 +250,7 @@ mod tests {
             &SourceKind::Folder(PathBuf::from("/games/Hi-Octane")),
             Path::new("/tmp/rt"),
         );
+        assert!(!p.svga_patch);
         assert!(p.dosbox_conf.contains("window_size = default\n"));
         assert!(p.dosbox_conf.contains("shader = nearest\n"));
         assert!(p.dosbox_conf.contains("core = dynamic\n"));
@@ -266,7 +283,10 @@ mod tests {
         assert!(p.dosbox_conf.contains("core = dynamic\n"));
         assert!(p.dosbox_conf.contains("cpu_cycles = 80000\n"));
         assert!(p.dosbox_conf.contains("cpu_cycles_protected = 80000\n"));
-        assert!(p.dosbox_conf.contains("call hioctane.bat\nexit\n"));
+        assert!(
+            p.dosbox_conf
+                .contains("c:\\hioctane.cd\\hioctane.exe\nexit\n")
+        );
     }
 
     #[test]
