@@ -11,7 +11,7 @@ This project contains no game files: you need your own copy of the game.
 > headless UI tests are verified on Linux; live `dosbox-staging` gameplay
 > and Windows cross-builds are pending
 > ([docs/RUNTIME_NOTES.md](docs/RUNTIME_NOTES.md)). Reports are welcome at
-> <https://github.com/akitaonrails/rea-hi-octane/issues>.
+> <https://github.com/marciocr/rea-hi-octane/issues>.
 
 ## Problems this launcher solves
 
@@ -37,13 +37,13 @@ set via `--dosbox`).
 
 The launcher knows each supported `HIOCTANE.EXE` by its fingerprint
 (SHA-256). Another version is refused with its code and a link to the
-[unknown version](https://github.com/akitaonrails/rea-hi-octane/issues/new?template=unknown-edition.yml)
+[unknown version](https://github.com/marciocr/rea-hi-octane/issues/new?template=unknown-edition.yml)
 form, so it can be added. Report the code, never the game's files.
 
 ## Download and install
 
 Download from the
-[latest release](https://github.com/akitaonrails/rea-hi-octane/releases/latest):
+[latest release](https://github.com/marciocr/rea-hi-octane/releases/latest):
 
 - **Windows, Steam Deck and Proton:** `HioctaneLauncher-<version>.zip`
 - **Linux:** `HioctaneLauncher-<version>-x86_64.AppImage`
@@ -158,12 +158,12 @@ install).
 ## Troubleshooting
 
 - **"This HIOCTANE.EXE is not a build this launcher knows"**: open the
-  [unknown version](https://github.com/akitaonrails/rea-hi-octane/issues/new?template=unknown-edition.yml)
+  [unknown version](https://github.com/marciocr/rea-hi-octane/issues/new?template=unknown-edition.yml)
   form with the SHA-256 code shown and where your copy comes from.
 - **"Cannot start dosbox-staging"**: install
   [DOSBox Staging](https://www.dosbox-staging.org/) or pass `--dosbox /path/to/dosbox-staging`.
 - **Anything else:** run `HioctaneLauncher --check`, then open a
-  [bug report](https://github.com/akitaonrails/rea-hi-octane/issues/new?template=bug-report.yml)
+  [bug report](https://github.com/marciocr/rea-hi-octane/issues/new?template=bug-report.yml)
   with `launcher.log` attached (remove personal paths). Never attach game
   files.
 

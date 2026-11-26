@@ -24,7 +24,7 @@ pub const GAME_EXE_REL: &str = "EXEC/HIOCTANE.EXE";
 
 /// Where players report a build the launcher does not know.
 pub const UNKNOWN_EDITION_ISSUE: &str =
-    "https://github.com/akitaonrails/rea-hi-octane/issues/new?template=unknown-edition.yml";
+    "https://github.com/marciocr/rea-hi-octane/issues/new?template=unknown-edition.yml";
 
 /// What the launcher knows about one build.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

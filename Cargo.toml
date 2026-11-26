@@ -6,7 +6,7 @@ resolver = "3"
 edition = "2024"
 rust-version = "1.95"
 license = "MIT OR Apache-2.0"
-repository = "https://github.com/akitaonrails/rea-hi-octane"
+repository = "https://github.com/marciocr/rea-hi-octane"
 
 [workspace.dependencies]
 # The shared launcher SDK, pinned to a release tag. To move to a new release,

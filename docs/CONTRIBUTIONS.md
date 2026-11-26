@@ -22,4 +22,4 @@ Hi-Octane does not persist the 640×480 SVGA video mode in `CONFIG.DAT` and alwa
 | `0x35485` | `ba 01 00 00 00` | `ba 08 00 00 00` | `mov edx, 8` (initial global `ScreenMode`) |
 | `0x354a4` | `66 c7 84 02 10 27 02 00 01 00` | `66 c7 84 02 10 27 02 00 08 00` | `mov word ptr [...], 8` (initial player `ScreenMode`) |
 
-Source: [rea-hi-octane](https://github.com/akitaonrails/rea-hi-octane).
+Source: [rea-hi-octane](https://github.com/marciocr/rea-hi-octane).
